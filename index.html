@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,15 +10,15 @@
   <style>
     :root {
       --bg-dark: #060b16;
-      --panel-bg: rgba(11, 20, 38, 0.86);
-      --card-bg: rgba(16, 30, 56, 0.72);
-      --border: rgba(56, 189, 248, 0.22);
+      --panel-bg: rgba(11, 20, 38, 0.88);
+      --card-bg: rgba(16, 30, 56, 0.78);
+      --border: rgba(56, 189, 248, 0.24);
       --accent: #00e5ff;
       --accent-2: #3b82f6;
-      --text-main: #e2f1ff;
-      --text-muted: #8aa8c7;
       --danger: #ef4444;
       --success: #10b981;
+      --text-main: #e2f1ff;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -29,7 +29,9 @@
 
     body {
       font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
-      background: radial-gradient(circle at 20% 20%, #0d2240 0%, var(--bg-dark) 65%);
+      background: radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.08), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1), transparent 45%),
+                  var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -43,7 +45,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 20px;
-      background: rgba(6, 13, 27, 0.9);
+      background: var(--panel-bg);
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(12px);
     }
@@ -54,26 +56,30 @@
       gap: 12px;
     }
 
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-    }
-
-    .brand-title {
-      font-size: 1.05rem;
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101d;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
     }
 
-    .brand-sub {
-      font-size: 0.78rem;
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 12px;
       color: var(--text-muted);
     }
 
-    .top-controls {
+    .controls-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -82,66 +88,75 @@
 
     .lang-group {
       display: inline-flex;
-      background: rgba(15, 29, 54, 0.9);
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 999px;
+      border-radius: 10px;
       padding: 3px;
-      gap: 2px;
+      gap: 3px;
     }
 
     .lang-btn {
+      border: none;
       background: transparent;
       color: var(--text-muted);
-      border: none;
-      border-radius: 999px;
       padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
     .lang-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #03101e;
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.4);
     }
 
     .btn {
       border: 1px solid var(--border);
       background: var(--card-bg);
       color: var(--text-main);
-      border-radius: 10px;
       padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.2s ease;
     }
 
     .btn:hover {
       border-color: var(--accent);
-      transform: translateY(-1px);
+      background: rgba(0, 229, 255, 0.1);
     }
 
-    .btn-key.saved {
-      border-color: rgba(16, 185, 129, 0.6);
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.14);
-    }
-
-    .btn-call {
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101c;
       border: none;
-      color: #ffffff;
+      font-weight: 600;
     }
 
-    .btn-end {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(239, 68, 68, 0.55);
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
       color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     main {
@@ -161,19 +176,906 @@
       }
     }
 
-    .holo-panel {
+    .hologram-panel {
       background: var(--panel-bg);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     }
 
-    .status-row {
+    .status-bar {
       width: 100%;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 500;
+    }
+
+    .status-pill.listening {
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--accent);
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+
+    .status-pill.speaking {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 229, 255, 0.35);
+      animation: spin 18s linear infinite;
+    }
+
+    .ring.outer {
+      width: 210px;
+      height: 210px;
+    }
+
+    .ring.inner {
+      width: 176px;
+      height: 176px;
+      border-style: solid;
+      border-color: rgba(59, 130, 246, 0.28);
+      animation-direction: reverse;
+      animation-duration: 12s;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .holo-core {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(0, 229, 255, 0.28), rgba(11, 20, 38, 0.92));
+      border: 1.5px solid rgba(0, 229, 255, 0.55);
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .holo-core.active-pulse {
+      transform: scale(1.05);
+      box-shadow: 0 0 38px rgba(0, 229, 255, 0.42);
+    }
+
+    .holo-face {
+      font-size: 42px;
+      line-height: 1.1;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .holo-label {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      width: 100%;
+    }
+
+    .wave-bar {
+      width: 4px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--accent);
+      opacity: 0.45;
+      transition: height 0.15s ease, opacity 0.15s ease;
+    }
+
+    .wave-bars.animating .wave-bar {
+      opacity: 1;
+      animation: bounce 0.75s ease-in-out infinite;
+    }
+
+    .wave-bars.animating .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bars.animating .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bars.animating .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bars.animating .wave-bar:nth-child(5) { animation-delay: 0.15s; }
+    .wave-bars.animating .wave-bar:nth-child(6) { animation-delay: 0.25s; }
+    .wave-bars.animating .wave-bar:nth-child(7) { animation-delay: 0.05s; }
+
+    @keyframes bounce {
+      0%, 100% { height: 7px; }
+      50% { height: 26px; }
+    }
+
+    /* Single-row Gender Toggle */
+    .gender-row {
+      display: flex;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 6px;
+    }
+
+    .gender-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .gender-btn.active {
+      background: rgba(0, 229, 255, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+    }
+
+    .call-actions {
+      display: flex;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .call-actions .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 11px 12px;
+    }
+
+    .chat-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .chat-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 440px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .composer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: rgba(7, 13, 25, 0.7);
+    }
+
+    .composer input {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .composer input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #0c172c;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h3 {
+      font-size: 16px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">LIA</div>
+      <div>
+        <h1>Lia — Holographic AI Assistant</h1>
+        <p>Multilingual Voice &amp; Text Assistant (Sinhala · Tamil · English)</p>
+      </div>
+    </div>
+
+    <div class="controls-top">
+      <div class="lang-group" role="group" aria-label="Language Selection">
+        <button type="button" class="lang-btn active" data-lang="auto">Auto</button>
+        <button type="button" class="lang-btn" data-lang="si">සිංහල</button>
+        <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+
+      <button type="button" class="btn" id="apiKeyBtn">🔑 API Key</button>
+      <button type="button" class="btn" id="clearChatBtn">Clear</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hologram-panel">
+      <div class="status-bar">
+        <span id="activeLangLabel">Mode: Auto</span>
+        <span class="status-pill" id="statusPill">● Ready</span>
+      </div>
+
+      <div class="avatar-stage">
+        <div class="ring outer"></div>
+        <div class="ring inner"></div>
+        <div class="holo-core" id="holoCore">
+          <div class="holo-face" id="holoFace">◈</div>
+          <div class="holo-label" id="holoLabel">STANDBY</div>
+        </div>
+      </div>
+
+      <div class="wave-bars" id="waveBars" aria-hidden="true">
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+      </div>
+
+      <div class="gender-row" role="group" aria-label="Voice Gender">
+        <button type="button" class="gender-btn active" data-gender="female">👩 Female</button>
+        <button type="button" class="gender-btn" data-gender="male">👨 Male</button>
+      </div>
+
+      <div class="call-actions">
+        <button type="button" class="btn btn-primary" id="liveCallBtn">🎙️ Live Call</button>
+        <button type="button" class="btn btn-danger" id="endSessionBtn" disabled>⏹ End Session</button>
+      </div>
+    </section>
+
+    <section class="chat-panel">
+      <div class="chat-header">
+        <h2>Live Conversation</h2>
+        <span id="voiceEngineLabel">Voice: Gemini Audio + Browser Fallback</span>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="msg assistant">
+          <span class="msg-meta">Lia · Assistant</span>
+          Hello! Ayubowan! Vanakkam! Configure your Gemini API key, select Auto or a specific language, and start a Live Call or type a message below.
+        </div>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Type in Sinhala, Tamil, or English..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal">
+      <h3 id="apiModalTitle">Gemini API Key</h3>
+      <p>Your key is stored locally in this browser via <code>localStorage</code> and used directly for text and voice synthesis requests.</p>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelKeyBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveKeyBtn">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lia_gemini_api_key_v1';
+    const TEXT_MODEL = 'gemini-2.5-flash';
+    const AUDIO_MODEL = 'gemini-2.5-flash-preview-tts';
+
+    const state = {
+      apiKey: localStorage.getItem(STORAGE_KEY) || '',
+      language: 'auto',
+      gender: 'female',
+      inCall: false,
+      isBusy: false,
+      history: []
+    };
+
+    const el = {
+      langBtns: document.querySelectorAll('.lang-btn'),
+      genderBtns: document.querySelectorAll('.gender-btn'),
+      apiKeyBtn: document.getElementById('apiKeyBtn'),
+      clearChatBtn: document.getElementById('clearChatBtn'),
+      liveCallBtn: document.getElementById('liveCallBtn'),
+      endSessionBtn: document.getElementById('endSessionBtn'),
+      activeLangLabel: document.getElementById('activeLangLabel'),
+      statusPill: document.getElementById('statusPill'),
+      holoCore: document.getElementById('holoCore'),
+      holoFace: document.getElementById('holoFace'),
+      holoLabel: document.getElementById('holoLabel'),
+      waveBars: document.getElementById('waveBars'),
+      messages: document.getElementById('messages'),
+      chatForm: document.getElementById('chatForm'),
+      messageInput: document.getElementById('messageInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      apiModal: document.getElementById('apiModal'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      cancelKeyBtn: document.getElementById('cancelKeyBtn'),
+      saveKeyBtn: document.getElementById('saveKeyBtn')
+    };
+
+    let recognition = null;
+    let currentAudio = null;
+
+    function syncApiKeyButton() {
+      if (state.apiKey) {
+        el.apiKeyBtn.textContent = '🔑 Key Saved ✓';
+      } else {
+        el.apiKeyBtn.textContent = '🔑 API Key';
+      }
+    }
+
+    function setStatus(mode, text) {
+      el.statusPill.className = 'status-pill';
+      el.holoCore.classList.remove('active-pulse');
+      el.waveBars.classList.remove('animating');
+
+      if (mode === 'listening') {
+        el.statusPill.classList.add('listening');
+        el.holoCore.classList.add('active-pulse');
+        el.waveBars.classList.add('animating');
+        el.holoFace.textContent = '◉';
+        el.holoLabel.textContent = 'LISTENING';
+      } else if (mode === 'speaking') {
+        el.statusPill.classList.add('speaking');
+        el.holoCore.classList.add('active-pulse');
+        el.waveBars.classList.add('animating');
+        el.holoFace.textContent = '◈';
+        el.holoLabel.textContent = 'SPEAKING';
+      } else {
+        el.holoFace.textContent = '◈';
+        el.holoLabel.textContent = state.inCall ? 'LIVE CALL' : 'STANDBY';
+      }
+      el.statusPill.textContent = `● ${text}`;
+    }
+
+    function appendMessage(role, content, tag = '') {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      const meta = document.createElement('span');
+      meta.className = 'msg-meta';
+      meta.textContent = role === 'assistant'
+        ? `Lia · Assistant${tag ? ' · ' + tag : ''}`
+        : `You${tag ? ' · ' + tag : ''}`;
+      div.appendChild(meta);
+      div.appendChild(document.createTextNode(content));
+      el.messages.appendChild(div);
+      el.messages.scrollTop = el.messages.scrollHeight;
+    }
+
+    function detectLanguageFromText(text) {
+      if (/[\u0D80-\u0DFF]/.test(text)) return 'si';
+      if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+      return 'en';
+    }
+
+    function getTargetLanguageCode(userText) {
+      if (state.language !== 'auto') return state.language;
+      return detectLanguageFromText(userText);
+    }
+
+    function buildSystemInstruction(targetLang) {
+      const langMap = {
+        si: 'Sinhala (සිංහල)',
+        ta: 'Tamil (தமிழ்)',
+        en: 'English'
+      };
+      const chosen = langMap[targetLang] || 'the same language as the user';
+      const voicePersona = state.gender === 'male' ? 'male' : 'female';
+
+      return [
+        'You are Lia, a helpful, polite holographic AI voice and text assistant.',
+        `Respond naturally and concisely in ${chosen}.`,
+        `Adopt a clear, warm ${voicePersona} assistant tone.`,
+        'Keep spoken replies clear and easy to listen to without markdown symbols or asterisks.'
+      ].join(' ');
+    }
+
+    async function callGeminiText(userText, targetLang) {
+      if (!state.apiKey) {
+        throw new Error('Please save your Gemini API key first using the API Key button.');
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const contents = [
+        ...state.history.slice(-8),
+        { role: 'user', parts: [{ text: userText }] }
+      ];
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: buildSystemInstruction(targetLang) }] },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 400
+          }
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || `Gemini API error (${response.status})`);
+      }
+
+      const reply = data.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || '')
+        .join('')
+        .trim();
+
+      if (!reply) {
+        throw new Error('No text response returned by Gemini.');
+      }
+
+      state.history.push({ role: 'user', parts: [{ text: userText }] });
+      state.history.push({ role: 'model', parts: [{ text: reply }] });
+      return reply;
+    }
+
+    function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const binaryStr = atob(base64Pcm);
+      const len = binaryStr.length;
+      const pcmBytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        pcmBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const wavHeader = new ArrayBuffer(44);
+      const view = new DataView(wavHeader);
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, pcmBytes.length, true);
+
+      return new Blob([wavHeader, pcmBytes], { type: 'audio/wav' });
+    }
+
+    function stopSpeaking() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakWithBrowserFallback(text, langCode) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window)) {
+          resolve();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        const localeMap = { si: 'si-LK', ta: 'ta-LK', en: 'en-US' };
+        utter.lang = localeMap[langCode] || 'en-US';
+        const voices = window.speechSynthesis.getVoices();
+        const matchingVoice = voices.find((v) => v.lang.toLowerCase().startsWith(langCode));
+        if (matchingVoice) utter.voice = matchingVoice;
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    async function speakText(text, langCode) {
+      stopSpeaking();
+      const voiceName = state.gender === 'male' ? 'Puck' : 'Aoede';
+
+      if (state.apiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${AUDIO_MODEL}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName }
+                  }
+                }
+              }
+            })
+          });
+
+          const data = await response.json();
+          const inlineData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+          if (response.ok && inlineData?.data) {
+            const wavBlob = pcm16ToWavBlob(inlineData.data, 24000);
+            const audioUrl = URL.createObjectURL(wavBlob);
+            currentAudio = new Audio(audioUrl);
+
+            await new Promise((resolve) => {
+              currentAudio.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                resolve();
+              };
+              currentAudio.onerror = () => {
+                URL.revokeObjectURL(audioUrl);
+                resolve();
+              };
+              currentAudio.play().catch(() => resolve());
+            });
+            return;
+          }
+        } catch (err) {
+          console.warn('Gemini TTS fallback to browser speech:', err);
+        }
+      }
+
+      await speakWithBrowserFallback(text, langCode);
+    }
+
+    async function handleUserTurn(userText, fromVoice = false) {
+      const trimmed = userText.trim();
+      if (!trimmed || state.isBusy) return;
+
+      state.isBusy = true;
+      el.sendBtn.disabled = true;
+
+      const targetLang = getTargetLanguageCode(trimmed);
+      appendMessage('user', trimmed, targetLang.toUpperCase());
+
+      try {
+        setStatus('speaking', 'Thinking...');
+        const reply = await callGeminiText(trimmed, targetLang);
+        appendMessage('assistant', reply, targetLang.toUpperCase());
+
+        setStatus('speaking', 'Speaking...');
+        await speakText(reply, targetLang);
+      } catch (err) {
+        appendMessage('assistant', `Error: ${err.message}`, 'System');
+      } finally {
+        state.isBusy = false;
+        el.sendBtn.disabled = false;
+        if (state.inCall) {
+          startRecognitionLoop();
+        } else {
+          setStatus('idle', 'Ready');
+        }
+      }
+    }
+
+    function getRecognitionLocale() {
+      if (state.language === 'si') return 'si-LK';
+      if (state.language === 'ta') return 'ta-LK';
+      if (state.language === 'en') return 'en-US';
+      return 'si-LK';
+    }
+
+    function startRecognitionLoop() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        setStatus('idle', 'Voice input unsupported in browser');
+        return;
+      }
+
+      if (recognition) {
+        try { recognition.abort(); } catch (_) {}
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = getRecognitionLocale();
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        if (state.inCall && !state.isBusy) {
+          setStatus('listening', 'Listening...');
+        }
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript && state.inCall && !state.isBusy) {
+          handleUserTurn(transcript, true);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (!state.inCall) return;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          appendMessage('assistant', 'Microphone permission was denied. Please allow microphone access in your browser.', 'System');
+          endSession();
+        } else if (!state.isBusy) {
+          setTimeout(() => {
+            if (state.inCall && !state.isBusy) startRecognitionLoop();
+          }, 600);
+        }
+      };
+
+      recognition.onend = () => {
+        if (state.inCall && !state.isBusy) {
+          setTimeout(() => {
+            if (state.inCall && !state.isBusy) startRecognitionLoop();
+          }, 250);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {}
+    }
+
+    async function startLiveCall() {
+      if (!state.apiKey) {
+        openApiModal();
+        return;
+      }
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((track) => track.stop());
+        }
+      } catch (err) {
+        appendMessage('assistant', `Microphone access error: ${err.message}`, 'System');
+        return;
+      }
+
+      state.inCall = true;
+      el.liveCallBtn.disabled = true;
+      el.endSessionBtn.disabled = false;
+      startRecognitionLoop();
+    }
+
+    function endSession() {
+      state.inCall = false;
+      state.isBusy = false;
+      el.liveCallBtn.disabled = false;
+      el.endSessionBtn.disabled = true;
+      el.sendBtn.disabled = false;
+
+      if (recognition) {
+        try { recognition.abort(); } catch (_) {}
+        recognition = null;
+      }
+      stopSpeaking();
+      setStatus('idle', 'Session Ended');
+    }
+
+    function openApiModal() {
+      el.apiKeyInput.value = state.apiKey;
+      el.apiModal.classList.add('open');
+      el.apiKeyInput.focus();
+    }
+
+    function closeApiModal() {
+      el.apiModal.classList.remove('open');
+    }
+
+    // Event bindings
+    el.langBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        el.langBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.language = btn.dataset.lang;
+        const labels = {
+          auto: 'Mode: Auto',
+          si: 'Mode: සිංහල',
+          ta: 'Mode: தமிழ்',
+          en: 'Mode: English'
+        };
+        el.activeLangLabel.textContent = labels[state.language] || 'Mode: Auto';
+        if (state.inCall && !state.isBusy) {
+          startRecognitionLoop();
+        }
+      });
+    });
+
+    el.genderBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        el.genderBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.gender = btn.dataset.gender;
+      });
+    });
+
+    el.apiKeyBtn.addEventListener('click', openApiModal);
+    el.cancelKeyBtn.addEventListener('click', closeApiModal);
+
+    el.saveKeyBtn.addEventListener('click', () => {
+      const val = el.apiKeyInput.value.trim();
+      state.apiKey = val;
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      syncApiKeyButton();
+      closeApiModal();
+    });
+
+    el.clearChatBtn.addEventListener('click', () => {
+      state.history = [];
+      el.messages.innerHTML = '';
+      appendMessage('assistant', 'Conversation cleared. Ready for your next question.');
+    });
+
+    el.liveCallBtn.addEventListener('click', startLiveCall);
+    el.endSessionBtn.addEventListener('click', endSession);
+
+    el.chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = el.messageInput.value;
+      el.messageInput.value = '';
+      handleUserTurn(text, false);
+    });
+
+    syncApiKeyButton();
+    setStatus('idle', 'Ready');
+  </script>
+</body>
+</html>
