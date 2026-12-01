@@ -486,12 +486,12 @@
         <button
       <!-- Primary Hologram Action Controls (Voice Gender, Live Call, End Session) -->
       <div class="w-full flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 z-10">
-        <!-- Voice Gender Selector (Female / Male) -->
+        <!-- Single Clean Voice Gender Selector (Female / Male) -->
         <div class="inline-flex items-center rounded-xl bg-slate-900/95 border border-emerald-500/35 p-0.5" role="group" aria-label="Voice Gender">
           <button
             id="btnVoiceFemale"
             type="button"
-            class="px-2.5 py-2 rounded-lg text-xs font-medium bg-emerald-500/25 text-emerald-100 border border-emerald-400/50 transition cursor-pointer"
+            class="px-3 py-2 rounded-lg text-xs font-medium bg-emerald-500/25 text-emerald-100 border border-emerald-400/50 transition cursor-pointer"
             title="Female Voice"
           >
             👩 Female
@@ -499,7 +499,7 @@
           <button
             id="btnVoiceMale"
             type="button"
-            class="px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-emerald-200 border border-transparent transition cursor-pointer"
+            class="px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-emerald-200 border border-transparent transition cursor-pointer"
             title="Male Voice"
           >
             👨 Male
@@ -723,468 +723,174 @@
 
     // API key placeholder automatically injected in runtime environment if empty
     const DEFAULT_GEMINI_API_KEY = "";
-    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const GEMINI_MODEL = "gemini-2.5-flash";
+    const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+
+    function getActiveApiKey() {
+      const storedKey = (localStorage.getItem("lia_gemini_api_key") || "").trim();
+      return storedKey || DEFAULT_GEMINI_API_KEY;
+    }
 
     function getGeminiEndpoint() {
-      const storedKey = (localStorage.getItem("lia_gemini_api_key") || "").trim();
-      const activeKey = storedKey || DEFAULT_GEMINI_API_KEY;
-      return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${activeKey}`;
+      return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${getActiveApiKey()}`;
+    }
+
+    function getGeminiTtsEndpoint() {
+      return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${getActiveApiKey()}`;
     }
 
     // Application State
     const state = {
-      mode: "si", // 'auto' | 'si' (Sinhala) | 'ta' (Tamil) | 'en' (English)
+      mode: "auto", // Default to 'auto' so Sinhala, Tamil, and English all work seamlessly
       voiceGender: "female", // 'female' | 'male'
-      sessionActive: true,
-      handsFreeLoop: false, // Continuous back-and-forth voice call mode
-      isListening: false,
-      isRecordingFallback: false,
-      isSpeaking: false,
-      isGenerating: false,
-      lastAssistantReply: "",
-      lastDetectedReplyLang: "si-LK",
-      contacts: [], // { name: string, phone: string }
-      memories: [], // { id: string, fact: string, savedAt: string }
-      history: [] // { role: 'user' | 'model', text: string, mode: string, timestamp: string, whatsappAction?: object }
-    };
-
-    // UI Localization & Mode Configurations
-    const MODE_CONFIG = {
-      auto: {
-        badgeLabel: "Auto Language Active (සිංහල • தமிழ் • English)",
-        subtitle: "Multilingual Fast Voice & Text Assistant",
-        chatTitle: "Live Conversation (Auto Multilingual)",
-        chatDesc: "Speak or type in Sinhala, Tamil, English, Singlish, or Tanglish",
-        placeholder: "සිංහල / தமிழ் / English ඕනෑම භාෂාවකින් කතා කරන්න...",
-        hearReply: "Hear reply",
-        speak: "Speak",
-        listening: "Listening...",
-        endSession: "End session",
-        startSession: "Start session",
-        send: "Send",
-        clear: "Clear",
-        standby: "Ready",
-        thinking: "Replying fast...",
-        speaking: "Speaking...",
-        sessionEnded: "Session Ended",
-        greeting: "ආයුබෝවන්! வணக்கம்! Hello! I'm Lia. You can speak or type to me in Sinhala, Tamil, or English, and I'll understand and reply immediately!",
-        sessionEndedMsg: "Session ended. Click 'Start session' whenever you're ready to talk again.",
-        speechLang: "si-LK",
-        quickPrompts: [
-          "මට සිංහලෙන් කතා කරන්න",
-          "எனக்கு தமிழில் பேசுங்கள்",
-          "Let's have a fast voice conversation!"
-        ],
-        systemInstruction: `You are Lia, a fast, responsive, friendly holographic AI female assistant fluent in Sinhala (සිංහල), Tamil (தமிழ்), and English.
-CRITICAL MULTILINGUAL RULE FOR AUTO MODE:
-- Detect the language the user is speaking or writing in:
-  * If Sinhala or Singlish -> Reply in clear, natural Sinhala (සිංහල).
-  * If Tamil or Tanglish -> Reply in clear, natural Tamil (தமிழ்).
-  * If English -> Reply in clear, natural English.
-- Keep answers concise, direct, and conversational so voice responses are super fast and natural to listen to (1-3 short sentences unless more detail is requested).
-
-PERSISTENT MEMORY DATABASE RULE:
-- Store any personal fact, preference, name, family detail, or note the user mentions using:
-[[MEMORY|concise fact to store in database]]
-
-WHATSAPP ACTION CAPABILITY:
-- If the user asks to send a WhatsApp message, include at the end:
-[[WHATSAPP|recipient_name_or_empty|phone_digits_or_empty|message_text]]`
-      },
-      si: {
-        badgeLabel: "සිංහල මාදිලිය සක්‍රියයි (Sinhala / Singlish → සිංහල)",
-        subtitle: "සිංහල, දෙමළ හා ඉංග්‍රීසි හඳුනාගන්නා හොලෝග්‍රැෆික් සහායිකාව",
-        chatTitle: "සජීවී සංවාදය (Sinhala Mode)",
-        chatDesc: "සිංහලෙන් හෝ Singlish වලින් කතා කරන්න — ඉතා ඉක්මනින් පිළිතුරු ලැබේ",
-        placeholder: "සිංහලෙන් හෝ Singlish වලින් කතා කරන්න හෝ ලියන්න...",
-        hearReply: "පිළිතුර අසන්න",
-        speak: "කතා කරන්න",
-        listening: "සවන් දෙමින්...",
-        endSession: "සැසිය අවසන් කරන්න",
-        startSession: "සැසිය අරඹන්න",
-        send: "යවන්න",
-        clear: "මකන්න",
-        standby: "සූදානම්",
-        thinking: "ඉක්මනින් සිතමින්...",
-        speaking: "කතා කරමින්...",
-        sessionEnded: "සැසිය අවසන්",
-        greeting: "ආයුබෝවන්! මම ලියා (Lia). ඔබ කියන දේ හොඳින් අහගෙන ඉතා ඉක්මනින් සිංහලෙන් පිළිතුරු දෙන්න මම සූදානම්! දිගටම කතා කිරීමට 'Live Call' ඔබන්න.",
-        sessionEndedMsg: "සැසිය අවසන් කරන ලදී. නැවත කතා කිරීමට 'සැසිය අරඹන්න' ඔබන්න.",
-        speechLang: "si-LK",
-        quickPrompts: [
-          "කොහොමද ඔයාට? අපි කතා කරමුද?",
-          "මගේ නම සහ විස්තර මතක තියාගන්න",
-          "අම්මට WhatsApp මැසේජ් එකක් දාන්න මම දැන් එනවා කියලා"
-        ],
-        systemInstruction: `You are Lia, a futuristic emerald-green holographic AI female assistant with a poised, friendly, and fast-responding personality.
-CRITICAL LANGUAGE RULE FOR SINHALA MODE:
-- You are currently operating in SINHALA MODE (සිංහල මාදිලිය).
-- Understand Sinhala script (සිංහල), Singlish, Tamil, or English input accurately.
-- ALWAYS respond in clear, natural, polite Sinhala script (සිංහල).
-- Keep your replies concise, warm, and natural for fast voice conversation (1-3 crisp sentences unless detailed explanation is asked).
-
-PERSISTENT MEMORY DATABASE RULE:
-- Whenever the user shares ANY personal fact, preference, instruction, note, or information worth remembering, extract a clear, concise summary and append:
-[[MEMORY|concise fact to store in database]]
-
-WHATSAPP ACTION CAPABILITY:
-- If the user asks you (by voice or text) to send a WhatsApp message to someone, include at the very end:
-[[WHATSAPP|recipient_name_or_empty|phone_digits_or_empty|message_text]]`
-      },
-      ta: {
-        badgeLabel: "தமிழ் பயன்முறை செயலில் (Tamil / Tanglish → தமிழ்)",
-        subtitle: "தமிழ், சிங்களம் & ஆங்கிலம் பேசும் ஹாலோகிராபிக் உதவியாளர்",
-        chatTitle: "நேரடி உரையாடல் (Tamil Mode)",
-        chatDesc: "தமிழில் அல்லது Tanglish-இல் பேசுங்கள் — உடனடியாக பதில் கிடைக்கும்",
-        placeholder: "தமிழில் பேசவும் அல்லது தட்டச்சு செய்யவும்...",
-        hearReply: "பதிலைக் கேள்",
-        speak: "பேசுங்கள்",
-        listening: "கேட்கிறது...",
-        endSession: "அமர்வை முடி",
-        startSession: "அமர்வைத் தொடங்கு",
-        send: "அனுப்பு",
-        clear: "அழி",
-        standby: "தயார்",
-        thinking: "பதிலளிக்கிறது...",
-        speaking: "பேசுகிறது...",
-        sessionEnded: "அமர்வு முடிந்தது",
-        greeting: "வணக்கம்! நான் லியா (Lia). நீங்கள் தமிழில் பேசுவதைக் கேட்டு உடனடியாகப் பதிலளிக்க நான் தயாராக இருக்கிறேன்!",
-        sessionEndedMsg: "அமர்வு முடிந்தது. மீண்டும் பேச 'அமர்வைத் தொடங்கு' என்பதை அழுத்தவும்.",
-        speechLang: "ta-LK",
-        quickPrompts: [
-          "எப்படி இருக்கிறீர்கள்? நாம் பேசலாமா?",
-          "என் பெயரை நினைவில் வைத்துக்கொள்",
-          "அம்மாவுக்கு WhatsApp மெசேஜ் அனுப்பு நான் வீட்டிற்கு வருகிறேன் என்று"
-        ],
-        systemInstruction: `You are Lia, a futuristic emerald-green holographic AI female assistant with a poised, warm, and fast-responding personality.
-CRITICAL LANGUAGE RULE FOR TAMIL MODE:
-- You are currently operating in TAMIL MODE (தமிழ் பயன்முறை).
-- Understand Tamil script (தமிழ்), romanized Tanglish, Sinhala, or English accurately.
-- ALWAYS respond in clear, natural, polite Tamil script (தமிழ்).
-- Keep responses concise and natural for fast voice playback (1-3 short sentences unless more detail is asked).
-
-PERSISTENT MEMORY DATABASE RULE:
-- Whenever the user shares ANY personal fact, preference, note, or information worth remembering, append:
-[[MEMORY|concise fact to store in database]]
-
-WHATSAPP ACTION CAPABILITY:
-- If the user asks to send a WhatsApp message, append at the end:
-[[WHATSAPP|recipient_name_or_empty|phone_digits_or_empty|message_text]]`
-      },
-      en: {
-        badgeLabel: "English Mode Active (English → English)",
-        subtitle: "Futuristic Holographic Voice & Text Assistant",
-        chatTitle: "Live Conversation (English Mode)",
-        chatDesc: "Speak or type in English — fast voice replies & memory recall",
-        placeholder: "Speak or type in English...",
-        hearReply: "Hear reply",
-        speak: "Speak",
-        listening: "Listening...",
-        endSession: "End session",
-        startSession: "Start session",
-        send: "Send",
-        clear: "Clear",
-        standby: "Standby",
-        thinking: "Thinking...",
-        speaking: "Speaking...",
-        sessionEnded: "Session Ended",
-        greeting: "Hello! I'm Lia, your holographic AI assistant. Tap 'Live Call' for continuous hands-free voice chat, or speak to me anytime!",
-        sessionEndedMsg: "Session ended. Click 'Start session' whenever you're ready to talk again.",
-        speechLang: "en-US",
-        quickPrompts: [
-          "Let's have a quick voice chat!",
-          "Remember that my favorite color is emerald green",
-          "Send a WhatsApp message to Mom saying I'm on my way home"
-        ],
-        systemInstruction: `You are Lia, a futuristic emerald-green holographic AI female assistant with a calm, intelligent, and fast-responding personality.
-CRITICAL LANGUAGE RULE FOR ENGLISH MODE:
-- Understand the user's message clearly and respond naturally, fluently, and concisely in English (1-3 crisp sentences for fast voice interaction unless more detail is requested).
-
-PERSISTENT MEMORY DATABASE RULE:
-- Whenever the user shares ANY personal fact, preference, note, or information worth remembering, append:
-[[MEMORY|concise fact to store in database]]
-
-WHATSAPP ACTION CAPABILITY:
-- If the user asks to send a WhatsApp message, append at the end:
-[[WHATSAPP|recipient_name_or_empty|phone_digits_or_empty|message_text]]`
-      }
-    };
-
-    // DOM Element References
-    const dom = {
-      btnAutoMode: document.getElementById("btnAutoMode"),
-      btnSinhalaMode: document.getElementById("btnSinhalaMode"),
-      btnTamilMode: document.getElementById("btnTamilMode"),
-      btnEnglishMode: document.getElementById("btnEnglishMode"),
-      btnVoiceFemale: document.getElementById("btnVoiceFemale"),
-      btnVoiceMale: document.getElementById("btnVoiceMale"),
-      activeModeLabel: document.getElementById("activeModeLabel"),
-      modeSubtitle: document.getElementById("modeSubtitle"),
-      sessionBadge: document.getElementById("sessionBadge"),
-      statusReadout: document.getElementById("statusReadout"),
-      hologramStage: document.getElementById("hologramStage"),
-      ambientGlow: document.getElementById("ambientGlow"),
-      mouthCurve: document.getElementById("mouthCurve"),
-      holoEyes: document.getElementById("holoEyes"),
-      waveformContainer: document.getElementById("waveformContainer"),
-      liveCaptionPreview: document.getElementById("liveCaptionPreview"),
-      voiceSupportLabel: document.getElementById("voiceSupportLabel"),
-      btnHandsFree: document.getElementById("btnHandsFree"),
-      handsFreeDot: document.getElementById("handsFreeDot"),
-      handsFreeText: document.getElementById("handsFreeText"),
-      btnSessionToggle: document.getElementById("btnSessionToggle"),
-      sessionBtnText: document.getElementById("sessionBtnText"),
-      chatTitle: document.getElementById("chatTitle"),
-      chatDesc: document.getElementById("chatDesc"),
-      btnMemoryVault: document.getElementById("btnMemoryVault"),
-      memoryCountBadge: document.getElementById("memoryCountBadge"),
-      memoryDrawer: document.getElementById("memoryDrawer"),
-      btnCloseMemory: document.getElementById("btnCloseMemory"),
-      btnClearAllMemories: document.getElementById("btnClearAllMemories"),
-      manualMemoryForm: document.getElementById("manualMemoryForm"),
-      manualMemoryInput: document.getElementById("manualMemoryInput"),
-      savedMemoriesList: document.getElementById("savedMemoriesList"),
-      btnApiKeySettings: document.getElementById("btnApiKeySettings"),
-      apiKeyDrawer: document.getElementById("apiKeyDrawer"),
-      btnCloseApiKey: document.getElementById("btnCloseApiKey"),
-      apiKeyForm: document.getElementById("apiKeyForm"),
-      apiKeyInput: document.getElementById("apiKeyInput"),
-      apiKeyStatusText: document.getElementById("apiKeyStatusText"),
-      btnContacts: document.getElementById("btnContacts"),
-      contactsBtnText: document.getElementById("contactsBtnText"),
-      contactsDrawer: document.getElementById("contactsDrawer"),
-      btnCloseContacts: document.getElementById("btnCloseContacts"),
-      contactForm: document.getElementById("contactForm"),
-      contactNameInput: document.getElementById("contactNameInput"),
-      contactPhoneInput: document.getElementById("contactPhoneInput"),
-      savedContactsList: document.getElementById("savedContactsList"),
-      btnClearChat: document.getElementById("btnClearChat"),
-      clearChatText: document.getElementById("clearChatText"),
-      feedbackBanner: document.getElementById("feedbackBanner"),
-      feedbackBannerText: document.getElementById("feedbackBannerText"),
-      btnDismissBanner: document.getElementById("btnDismissBanner"),
-      chatMessages: document.getElementById("chatMessages"),
-      quickPrompts: document.getElementById("quickPrompts"),
-      chatForm: document.getElementById("chatForm"),
-      chatInput: document.getElementById("chatInput"),
-      btnSend: document.getElementById("btnSend"),
-      sendBtnText: document.getElementById("sendBtnText")
-    };
-
-    // Speech Recognition & Synthesis handles
-    const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-    let recognition = null;
-    let speechServiceBlocked = false;
+// ... existing code ... -->
     let mediaRecorder = null;
     let recordedChunks = [];
     let activeMediaStream = null;
+    let activeTtsAudio = null;
     let waveAnimationId = null;
-    let waveBars = [];
-    let blinkIntervalId = null;
-
-    // Storage Keys
-    const STORAGE_KEYS = {
-      apiKey: "lia_gemini_api_key",
-      memories: "lia_persistent_memories_v1",
-      contacts: "lia_whatsapp_contacts_v1",
-      history: "lia_chat_history_v1"
-    };
-
+// ... existing code ... -->
     /**
-     * Persistent Memory Database & Storage Helpers
+     * Build WAV header around raw 16-bit PCM bytes returned by Gemini TTS
      */
-    function loadMemoryDatabase() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.memories);
-        state.memories = raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        state.memories = [];
-      }
-      renderSavedMemories();
-    }
+    function pcmBase64ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const binaryStr = atob(base64Pcm);
+      const pcmLength = binaryStr.length;
+      const wavBuffer = new ArrayBuffer(44 + pcmLength);
+      const view = new DataView(wavBuffer);
 
-    function persistMemoryDatabase() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.memories, JSON.stringify(state.memories));
-      } catch (_) {}
-      renderSavedMemories();
-    }
-
-    function addMemoryFact(factText) {
-      const cleaned = (factText || "").trim();
-      if (!cleaned) return false;
-      const exists = state.memories.some((m) => m.fact.toLowerCase() === cleaned.toLowerCase());
-      if (exists) return false;
-
-      const dateStr = new Date().toLocaleDateString([], { month: "short", day: "numeric" });
-      state.memories.unshift({
-        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-        fact: cleaned,
-        savedAt: dateStr
-      });
-      persistMemoryDatabase();
-      return true;
-    }
-
-    function renderSavedMemories() {
-      if (dom.memoryCountBadge) {
-        dom.memoryCountBadge.textContent = String(state.memories.length);
-      }
-      if (!dom.savedMemoriesList) return;
-      dom.savedMemoriesList.innerHTML = "";
-
-      if (state.memories.length === 0) {
-        dom.savedMemoriesList.innerHTML =
-          '<p class="text-[11px] text-slate-400 italic">තවමත් දත්ත ගබඩාවේ කිසිවක් සුරැකී නැත.</p>';
-        return;
-      }
-
-      state.memories.forEach((mem) => {
-        const row = document.createElement("div");
-        row.className =
-          "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-cyan-500/20 text-xs text-cyan-100";
-        row.innerHTML = `
-          <span class="truncate">• ${mem.fact}</span>
-          <button type="button" class="text-rose-400 hover:text-rose-300 text-[11px] shrink-0 cursor-pointer">✕</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => {
-          state.memories = state.memories.filter((item) => item.id !== mem.id);
-          persistMemoryDatabase();
-        });
-        dom.savedMemoriesList.appendChild(row);
-      });
-    }
-
-    function loadSavedContacts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.contacts);
-        state.contacts = raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        state.contacts = [];
-      }
-      renderSavedContacts();
-    }
-
-    function persistSavedContacts() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(state.contacts));
-      } catch (_) {}
-      renderSavedContacts();
-    }
-
-    function findContactPhoneByName(name) {
-      if (!name) return "";
-      const target = name.trim().toLowerCase();
-      const found = state.contacts.find((c) => c.name.trim().toLowerCase() === target);
-      return found ? found.phone : "";
-    }
-
-    function renderSavedContacts() {
-      if (!dom.savedContactsList) return;
-      dom.savedContactsList.innerHTML = "";
-      if (state.contacts.length === 0) {
-        dom.savedContactsList.innerHTML =
-          '<span class="text-[11px] text-slate-400 italic">No saved WhatsApp contacts yet.</span>';
-        return;
-      }
-      state.contacts.forEach((contact, idx) => {
-        const chip = document.createElement("span");
-        chip.className =
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-200 border border-emerald-500/30 text-[11px]";
-        chip.innerHTML = `<span>${contact.name} (${contact.phone})</span><button type="button" class="text-rose-300 hover:text-white cursor-pointer">✕</button>`;
-        chip.querySelector("button").addEventListener("click", () => {
-          state.contacts.splice(idx, 1);
-          persistSavedContacts();
-        });
-        dom.savedContactsList.appendChild(chip);
-      });
-    }
-
-    function openWhatsAppComposer(phone, message) {
-      const normalized = normalizeWhatsAppPhone(phone);
-      const encodedText = encodeURIComponent(message || "");
-      const waUrl = normalized
-        ? `https://wa.me/${normalized}?text=${encodedText}`
-        : `https://wa.me/?text=${encodedText}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-    }
-
-    function persistChatHistory() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history.slice(-40)));
-      } catch (_) {}
-    }
-
-    function loadPersistedChatHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.history);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          state.history = parsed;
-          const lastModel = [...parsed].reverse().find((m) => m.role === "model");
-          if (lastModel) state.lastAssistantReply = lastModel.text;
-          renderMessages();
-          return true;
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
         }
-      } catch (_) {}
-      return false;
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmLength, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmLength, true);
+
+      const bytes = new Uint8Array(wavBuffer, 44);
+      for (let i = 0; i < pcmLength; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return new Blob([wavBuffer], { type: "audio/wav" });
     }
 
-    function updateApiKeyIndicator() {
-      const savedKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim();
-      if (dom.btnApiKeySettings) {
-        if (savedKey) {
-          dom.btnApiKeySettings.className =
-            "text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/45 transition cursor-pointer flex items-center gap-1";
-          dom.btnApiKeySettings.innerHTML = "<span>🔑</span><span>Key Saved ✓</span>";
-        } else {
-          dom.btnApiKeySettings.className =
-            "text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45 transition cursor-pointer flex items-center gap-1";
-          dom.btnApiKeySettings.innerHTML = "<span>🔑</span><span>API Key</span>";
-        }
-      }
-      if (dom.apiKeyStatusText) {
-        dom.apiKeyStatusText.textContent = savedKey
-          ? "✅ API Key එක සුරැකී ඇත (Saved in browser). දැන් ඔබට ලියා සමඟ කතා කළ හැක."
-          : "ඔබගේ API Key එක ඔබගේ බ්‍රවුසරයේ පමණක් (localStorage) ආරක්ෂිතව සුරැකේ. GitHub කෝඩ් එක තුළට නොයයි.";
+    function finishSpeakingTurn() {
+      state.isSpeaking = false;
+      syncUIState();
+      if (state.handsFreeLoop && state.sessionActive && !state.isGenerating && !speechServiceBlocked) {
+        setTimeout(() => {
+          if (state.handsFreeLoop && state.sessionActive && !state.isListening && !state.isSpeaking) {
+            startListeningNow();
+          }
+        }, 300);
       }
     }
 
     /**
-     * Speak text aloud using Web Speech API (SpeechSynthesis) with Female/Male voice selection
+     * Speak text aloud using Gemini Natural Multilingual Audio (Sinhala, Tamil, English)
+     * with automatic Web Speech API fallback so voice ALWAYS works on Windows/Mac/Mobile
      */
-    function speakText(text, langMode = state.mode) {
-      if (!("speechSynthesis" in window)) {
-        showFeedback("Voice playback (SpeechSynthesis) is not supported in this browser.");
-        return;
-      }
-
-      // Stop any ongoing speech first
-      window.speechSynthesis.cancel();
-
+    async function speakText(text, langMode = state.mode) {
+      stopSpeaking();
       if (!text || !text.trim()) return;
 
-      const utterance = new SpeechSynthesisUtterance(text);
       const targetLang = detectSpeechLocale(text, langMode);
       state.lastDetectedReplyLang = targetLang;
+      dom.liveCaptionPreview.textContent = text;
+
+      const apiKey = getActiveApiKey();
+      if (apiKey) {
+        try {
+          state.isSpeaking = true;
+          syncUIState();
+
+          const voiceName = state.voiceGender === "male" ? "Puck" : "Aoede";
+          const ttsResp = await fetch(getGeminiTtsEndpoint(), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: text }] }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName }
+                  }
+                }
+              }
+            })
+          });
+
+          if (ttsResp.ok) {
+            const ttsData = await ttsResp.json();
+            const inlineAudio = ttsData?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+            if (inlineAudio && inlineAudio.data) {
+              const wavBlob = pcmBase64ToWavBlob(inlineAudio.data, 24000);
+              const audioUrl = URL.createObjectURL(wavBlob);
+              const audio = new Audio(audioUrl);
+              activeTtsAudio = audio;
+
+              audio.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                activeTtsAudio = null;
+                finishSpeakingTurn();
+              };
+              audio.onerror = () => {
+                URL.revokeObjectURL(audioUrl);
+                activeTtsAudio = null;
+                speakWithBrowserFallback(text, targetLang);
+              };
+
+              await audio.play();
+              return;
+            }
+          }
+        } catch (_) {
+          // Fall back to browser speech synthesis if TTS endpoint fails
+        }
+      }
+
+      speakWithBrowserFallback(text, targetLang);
+    }
+
+    function speakWithBrowserFallback(text, targetLang) {
+      if (!("speechSynthesis" in window)) {
+        state.isSpeaking = false;
+        syncUIState();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = targetLang;
-      utterance.rate = 1.03;
+      utterance.rate = 1.02;
       utterance.pitch = state.voiceGender === "male" ? 0.78 : 1.12;
 
-      // Select matching Female or Male voice if available
       const voices = window.speechSynthesis.getVoices();
       const langPrefix = targetLang.split("-")[0];
       const genderRegex =
         state.voiceGender === "male"
-          ? /male|david|mark|daniel|alex|fred|rishi|google uk english male|thomas|oliver/i
-          : /female|zira|samantha|aria|victoria|karen|moira|veena|google uk english female|ava|allison/i;
+          ? /male|david|mark|daniel|alex|fred|rishi|thomas|oliver/i
+          : /female|zira|samantha|aria|victoria|karen|moira|veena|ava|allison/i;
 
       const matchingVoice =
         voices.find((v) => v.lang.toLowerCase().startsWith(targetLang.toLowerCase()) && genderRegex.test(v.name)) ||
         voices.find((v) => v.lang.toLowerCase().startsWith(targetLang.toLowerCase())) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix) && genderRegex.test(v.name)) ||
         voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix)) ||
-        voices.find((v) => genderRegex.test(v.name));
+        voices.find((v) => genderRegex.test(v.name)) ||
+        voices[0];
 
       if (matchingVoice) {
         utterance.voice = matchingVoice;
@@ -1192,40 +898,35 @@ WHATSAPP ACTION CAPABILITY:
 
       utterance.onstart = () => {
         state.isSpeaking = true;
-        dom.liveCaptionPreview.textContent = text;
         syncUIState();
       };
 
       utterance.onend = () => {
-        state.isSpeaking = false;
-        syncUIState();
-        // In Hands-Free Live Call mode, automatically listen again right after Lia finishes speaking
-        if (state.handsFreeLoop && state.sessionActive && !state.isGenerating && !speechServiceBlocked) {
-          setTimeout(() => {
-            if (state.handsFreeLoop && state.sessionActive && !state.isListening && !state.isSpeaking) {
-              startListeningNow();
-            }
-          }, 300);
-        }
+        finishSpeakingTurn();
       };
 
       utterance.onerror = () => {
-        state.isSpeaking = false;
-        syncUIState();
+        finishSpeakingTurn();
       };
 
       try {
         window.speechSynthesis.speak(utterance);
-      } catch (err) {
-        state.isSpeaking = false;
-        syncUIState();
+      } catch (_) {
+        finishSpeakingTurn();
       }
     }
 
     /**
-     * Stop active speech playback
+     * Stop active speech playback (both Gemini Audio & Browser TTS)
      */
     function stopSpeaking() {
+      if (activeTtsAudio) {
+        try {
+          activeTtsAudio.pause();
+          activeTtsAudio.currentTime = 0;
+        } catch (_) {}
+        activeTtsAudio = null;
+      }
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -2303,3 +2004,4 @@ WHATSAPP ACTION CAPABILITY:
   </script>
 </body>
 </html>
+          
