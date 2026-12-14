@@ -1,0 +1,8 @@
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+Pods/
+.DS_Store
+*.ipa
+*.dSYM.zip

@@ -1,0 +1,60 @@
+name: LiaVPN
+options:
+  bundleIdPrefix: lk.lia
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    CODE_SIGN_STYLE: Automatic
+    # Fill this in (Xcode → Signing & Capabilities, or here) with your Team ID
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+packages:
+  WireGuardKit:
+    url: https://github.com/WireGuard/wireguard-apple
+    branch: master
+
+targets:
+  LiaVPN:
+    type: application
+    platform: iOS
+    sources:
+      - path: LiaVPN
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lk.lia.vpn
+        PRODUCT_NAME: LiaVPN
+        INFOPLIST_FILE: LiaVPN/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Entitlements/LiaVPN.entitlements
+    dependencies:
+      - target: LiaVPNExtension
+        embed: true
+        codeSign: true
+
+  LiaVPNExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LiaVPNExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lk.lia.vpn.extension
+        PRODUCT_NAME: LiaVPNExtension
+        INFOPLIST_FILE: LiaVPNExtension/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Entitlements/LiaVPNExtension.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: WireGuardKit
+        product: WireGuardKit

@@ -252,9 +252,27 @@ Setup + build + calls-related සියලු විස්තර: **`android/REA
 
 ---
 
-## 12. Next steps (ඕන නම්)
+## 12. iOS app එක (iPhone / iPad)
 
-- iOS app (`NEPacketTunnelProvider`)
+`ios/` ෆෝල්ඩරයේ සම්පූර්ණ native iOS project එකක් තියෙනවා (SwiftUI +
+`NEPacketTunnelProvider` + WireGuardKit):
+
+- **එකම agent එක, එකම node list එක, එකම data cap එක** — Android app එකේ එකම
+  `POST /api/connect` flow එක. Keys අතින් type කරන්නේ නෑ.
+- **4G lock iOS එකේ නෑ** — Apple public API එකක් දෙන්නේ නෑ. ඒ වෙනුවට app එක
+  4G/5G තත්ත්වය පෙන්නලා Settings deep link එකක් දෙනවා (බොරුවට "locked"
+  කියන්නේ නෑ).
+- **Calls:** VPN එක data විතරයි අල්ලන්නේ — VoLTE calls tunnel එක හරහා යන්නේ
+  නෑ, ඒ නිසා calls වලට කිසිම බලපෑමක් නෑ.
+
+Build එකට Mac + Xcode + paid Apple Developer account ඕන (`ios/README.md`).
+**Mac/Xcode නැතුවත්** iPhone එකේ දැන්ම වැඩ කරන මාර්ගය: web client එකේ
+**⤓ Save .conf** → share sheet → නිල **WireGuard** app එක → Activate.
+
+---
+
+## 13. Next steps (ඕන නම්)
+
 - Per-app split tunneling (Android `addDisallowedApplication`)
 - QR code for the config (scan → phone)
 - Multi-user accounts + quota enforcement at the agent
