@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#060B16</color>
+    <color name="card">#0E1A30</color>
+    <color name="card2">#091121</color>
+    <color name="accent">#00E5FF</color>
+    <color name="accent2">#3B82F6</color>
+    <color name="ok">#10B981</color>
+    <color name="warn">#F59E0B</color>
+    <color name="danger">#EF4444</color>
+    <color name="text">#E2F1FF</color>
+    <color name="muted">#94A3B8</color>
+    <color name="border">#2A4A6B</color>
+    <color name="track">#1E2D44</color>
+    <color name="white">#FFFFFF</color>
+    <color name="orb_text">#04121F</color>
+    <color name="ic_launcher_background">#060B16</color>
+</resources>

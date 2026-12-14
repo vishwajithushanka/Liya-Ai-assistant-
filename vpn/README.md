@@ -26,6 +26,7 @@ backend. No npm packages, no build step, no telemetry.
 ## 2. ගොනු
 
 ```
+android/                       # 📱 Native Android app (see android/README.md)
 vpn/
 ├── index.html                 # Client app (open this)
 ├── backend/
@@ -234,10 +235,27 @@ Windows/macOS වලට WireGuard app එකේ "Block untunneled traffic (kill-
 
 ---
 
-## 11. Next steps (ඕන නම්)
+## 11. Android app එක
 
-- Android app (`VpnService`) / iOS (`NEPacketTunnelProvider`) → OS-level kill switch, no config import
-- Tauri/Electron desktop client
+`android/` ෆෝල්ඩරයේ සම්පූර්ණ Android Studio project එකක් තියෙනවා:
+
+- **සැබෑ WireGuard tunnel** app එක ඇතුළේම (`com.wireguard.android:tunnel`, userspace
+  wireguard-go). `.conf` import කරන්න ඕන නෑ — Connect එක ඔබන්න විතරයි.
+- Country spinner, live down/up speed, session + daily data, **cap එකේදී auto-stop**.
+- **4G / LTE lock** + **VoLTE guard**: calls එන්නේ නැති වෙන්නේ නැති විදිහට lock
+  කරන්න කලින් VoLTE බලනවා, lock කරලා ඉන්නකොට watchdog එකෙන් voice registration
+  බලලා අවශ්‍ය නම් auto-restore කරනවා, call එකක් අතරේ mode වෙනස් කරන්නේ නෑ.
+- Root නැති device එකක lock switch එක disable වෙනවා (බොරුවට පෙන්නන්නේ නෑ) —
+  ඒ වෙනුවට Network settings / Phone info (`✱#✱#4636#✱#✱`) deep links.
+
+Setup + build + calls-related සියලු විස්තර: **`android/README.md`**.
+
+---
+
+## 12. Next steps (ඕන නම්)
+
+- iOS app (`NEPacketTunnelProvider`)
+- Per-app split tunneling (Android `addDisallowedApplication`)
 - QR code for the config (scan → phone)
 - Multi-user accounts + quota enforcement at the agent
 - Real-time ping measurement (`/api/ping` from the node) instead of static hints

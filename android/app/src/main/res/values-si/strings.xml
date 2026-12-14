@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">වේගවත් · පුද්ගලික · 4G දැනගන්න</string>
+
+    <string name="connect">සම්බන්ධ වන්න</string>
+    <string name="disconnect">විසන්ධි කරන්න</string>
+    <string name="connecting">සම්බන්ධ වෙමින්…</string>
+    <string name="please_wait">මොහොතක්…</string>
+    <string name="status_on">ආරක්ෂිතයි</string>
+    <string name="status_off">ආරක්ෂාවක් නැත</string>
+    <string name="sub_on">ටනලය සක්‍රීයයි · පිටවන IP %1$s</string>
+    <string name="sub_off">සංකේතිත ටනලයක් ඇරගන්න Connect ඔබන්න</string>
+    <string name="connected">සම්බන්ධයි</string>
+    <string name="disconnected">විසන්ධි විය</string>
+
+    <string name="live_stats">සජීවී තත්ත්වය</string>
+    <string name="server_list">සර්වර් ලැයිස්තුව</string>
+    <string name="down_label">බාගැනීම</string>
+    <string name="up_label">යැවීම</string>
+    <string name="session_label">සැසිය</string>
+    <string name="used_today">අද භාවිතය</string>
+    <string name="this_session_value">මෙම සැසිය %1$s</string>
+    <string name="cap_label">දෛනික සීමාව %1$d MB</string>
+    <string name="cap_label_pct">දෛනික සීමාවෙන් %1$d%% (%2$d MB)</string>
+    <string name="cap_none">දෛනික සීමාවක් නැත</string>
+    <string name="cap_reached">දෛනික දත්ත සීමාවට පැමිණියා — දත්ත ඉතිරි කිරීමට විසන්ධි කළා</string>
+
+    <string name="lte_title">4G / LTE ලොක්</string>
+    <string name="lte_hint">සිග්නල් අඩු තැන්වල රේඩියෝව LTE මත තබයි</string>
+    <string name="lte_network">නෙට්වර්කය: %1$s · %2$s</string>
+    <string name="lte_signal">සිග්නල්: %1$s · බාර් %2$d/4</string>
+    <string name="volte_ok">VoLTE සක්‍රීයයි — calls 4G හරහා නාද වේ</string>
+    <string name="volte_wait">VoLTE හමු විය, voice ලියාපදිංචිය එනතුරු බලා සිටී</string>
+    <string name="volte_missing">VoLTE හමු නොවිණි — LTE-only නම් calls එන්නේ නැති විය හැක</string>
+    <string name="lte_root_yes">Root ඇත: lock සහ restore ස්වයංක්‍රීයව වේ</string>
+    <string name="lte_root_no">Root නැත: Android යෙදුම්වලට network mode වෙනස් කරන්න දෙන්නේ නෑ</string>
+    <string name="lte_warning">⚠ දැන් voice, LTE මත ලියාපදිංචි නෑ. Calls නාද නොවෙනවා නම් Restore ඔබන්න.</string>
+    <string name="lte_risk_title">Calls නාද නොවෙන්න පුළුවන්</string>
+    <string name="lte_risk_body">LTE-only මාදිලියේ 2G/3G වෙත ආපසු යාමක් නෑ. VoLTE සක්‍රීය නම් පමණක් calls එනවා. දැන් VoLTE අක්‍රීය වගේ, ඒ නිසා calls voicemail එකට යා හැක.\n\nකැමති නම් lock කරලා call එකක් try කරන්න; නාද නොවෙනවා නම් Restore ඔබන්න.</string>
+    <string name="lte_risk_go">කොහොමත් lock කරන්න</string>
+    <string name="auto_weak_lock">සිග්නල් දුර්වල නම් ස්වයං ලොක් (−105 dBm ට අඩු)</string>
+    <string name="auto_weak_off">ස්වයං ලොක් අක්‍රීයයි — network mode එහෙමම තියෙනවා</string>
+    <string name="lte_auto_unlocked">සිග්නල් හොඳ විය — 4G ලොක් ඉවත් කරමින්</string>
+    <string name="lte_auto_locked">සිග්නල් දුර්වලයි — 4G ලොක් ස්වයංක්‍රීයව දැම්මා</string>
+    <string name="lte_locked">4G ලොක් සක්‍රීයයි. Voice, VoLTE මත රැඳේ.</string>
+    <string name="lte_failed">මේ උපාංගයේ network mode වෙනස් කරන්න බැරි විය</string>
+    <string name="lte_restored">Network mode යළි පිහිටුවන ලදි</string>
+    <string name="lte_auto_restored">Voice ලියාපදිංචිය නැති විය — calls ආරක්ෂා කරන්න 4G ලොක් ඉවත් කළා</string>
+
+    <string name="lte_rootless_title">ස්වයංක්‍රීය මාරුවීමට Root ඕන</string>
+    <string name="lte_rootless_body">Preferred network type වෙනස් කරන්න පුළුවන් system එකට විතරයි. Root නැතුව ඔයාටම තත්පරයකින් කරන්න පුළුවන්:\n\n1. Network settings → SIM → Preferred network type → LTE only\n2. නැත්නම් Phone info (✱#✱#4636#✱#✱) → Set preferred network type\n\nRoot තිබෙනවා නම් මේ app එක lock කරලා, restore කරලා, VoLTE බලාගෙන calls රැකගන්නවා.</string>
+    <string name="open_network_settings">Network settings</string>
+    <string name="radio_info">Phone info</string>
+    <string name="restore_auto">Restore auto</string>
+
+    <string name="manual_hint">Paste කළ WireGuard config එකක් භාවිතයේ — agent එක මඟ හරියි</string>
+    <string name="footer_note">ටනලය සැබෑ WireGuard ටනලයක්. 4G ලොක් එක රේඩියෝ මාදිලිය විතරයි වෙනස් කරන්නේ; calls රඳා පවතින්නේ ඔයාගේ carrier ගේ VoLTE සේවාව මතයි.</string>
+
+    <string name="settings">සැකසුම්</string>
+    <string name="save">සුරකින්න</string>
+    <string name="test_agent">Agent පරීක්ෂා</string>
+    <string name="agent_url_hint">Agent URL (https://vpn.example.com)</string>
+    <string name="agent_token_hint">Agent token (අවශ්‍ය නම්)</string>
+    <string name="daily_cap_hint">දෛනික සීමාව MB (0 = අසීමිත)</string>
+    <string name="manual_config_hint">WireGuard config එකක් paste කරන්න (අවශ්‍ය නම් — agent මඟ හරියි)</string>
+    <string name="data_saver">දත්ත ඉතිරි කිරීම (MTU 1280, DNS caching)</string>
+    <string name="agent_ok">Agent සම්බන්ධයි ✓</string>
+    <string name="warn_plain_http">අවධානය: agent URL එක plain HTTP. සැබෑ පෞද්ගලිකත්වයට https:// (හෝ දේශීය ලිපිනයක්) භාවිත කරන්න.</string>
+    <string name="agent_bad">Agent හමු නොවිණි — URL, token, TLS බලන්න</string>
+
+    <string name="perm_phone_needed">සිග්නල් සහ VoLTE තත්ත්වය බලන්න phone permission අවශ්‍යයි</string>
+    <string name="err_agent">Agent සම්බන්ධ නොවිණි: %1$s</string>
+    <string name="err_vpn">ටනලය අසාර්ථකයි: %1$s</string>
+    <string name="err_vpn_permission">VPN අවසරය ප්‍රතික්ෂේප විය</string>
+    <string name="err_no_config">තවම config එකක් නෑ — agent එක බලන්න හෝ settings එකේ paste කරන්න</string>
+    <string name="err_nodes">සර්වර් ලබාගත නොහැක — settings එකේ agent URL බලන්න</string>
+
+    <string name="notif_channel">VPN තත්ත්වය</string>
+    <string name="notif_text">පිටවන IP %1$s · විවෘත කරන්න තට්ටු කරන්න</string>
+</resources>

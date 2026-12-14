@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The agent usually runs on your own VPS. Always put it behind TLS
+  (https://vpn.example.com) when the phone reaches it over the internet.
+  Cleartext is allowed so a local agent (127.0.0.1 / 10.0.2.2 / LAN) works
+  during setup; the app warns when the URL is plain http and not local.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

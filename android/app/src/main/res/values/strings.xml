@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lia VPN</string>
+    <string name="tagline">Fast · private · 4G aware</string>
+
+    <string name="connect">CONNECT</string>
+    <string name="disconnect">DISCONNECT</string>
+    <string name="connecting">Connecting…</string>
+    <string name="please_wait">Please wait…</string>
+    <string name="status_on">Protected</string>
+    <string name="status_off">Unprotected</string>
+    <string name="sub_on">Tunnel up · exit %1$s</string>
+    <string name="sub_off">Tap connect to open an encrypted tunnel</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+
+    <string name="live_stats">Live stats</string>
+    <string name="server_list">Server list</string>
+    <string name="down_label">Download</string>
+    <string name="up_label">Upload</string>
+    <string name="session_label">Session</string>
+    <string name="used_today">Used today</string>
+    <string name="this_session_value">This session %1$s</string>
+    <string name="cap_label">Daily cap %1$d MB</string>
+    <string name="cap_label_pct">Daily cap %1$d%% of %2$d MB</string>
+    <string name="cap_none">No daily cap</string>
+    <string name="cap_reached">Daily data cap reached — disconnected to save data</string>
+
+    <string name="lte_title">4G / LTE lock</string>
+    <string name="lte_hint">Keeps the radio on LTE in weak-signal areas</string>
+    <string name="lte_network">Network: %1$s · %2$s</string>
+    <string name="lte_signal">Signal: %1$s · %2$d/4 bars</string>
+    <string name="volte_ok">VoLTE active — calls will ring over 4G</string>
+    <string name="volte_wait">VoLTE detected, waiting for voice registration</string>
+    <string name="volte_missing">VoLTE not detected — LTE-only can block calls</string>
+    <string name="lte_root_yes">Root available: lock and restore work automatically</string>
+    <string name="lte_root_no">No root: Android blocks network-mode changes for apps</string>
+    <string name="lte_warning">⚠ Voice is not registered on LTE right now. If calls stop ringing, tap Restore.</string>
+    <string name="lte_risk_title">Calls may not ring</string>
+    <string name="lte_risk_body">LTE-only mode has no 2G/3G fallback. Incoming calls keep working only while VoLTE is active. VoLTE looks inactive right now, so calls could go straight to voicemail.\n\nYou can still lock, then test with one call and tap Restore if nothing rings.</string>
+    <string name="lte_risk_go">Lock anyway</string>
+    <string name="auto_weak_lock">Auto-lock on weak signal (below −105 dBm)</string>
+    <string name="auto_weak_off">Auto-lock off — network mode stays as it is</string>
+    <string name="lte_auto_unlocked">Signal recovered — leaving 4G lock</string>
+    <string name="lte_auto_locked">Weak signal — auto-locked to 4G</string>
+    <string name="lte_locked">4G lock applied. Voice stays on VoLTE.</string>
+    <string name="lte_failed">Could not change the network mode on this device</string>
+    <string name="lte_restored">Network mode restored</string>
+    <string name="lte_auto_restored">Voice registration lost — 4G lock released automatically to protect calls</string>
+
+    <string name="lte_rootless_title">Root is needed for automatic switching</string>
+    <string name="lte_rootless_body">Android only lets the system change the preferred network type. Without root you can still set it yourself in one tap:\n\n1. Open network settings → SIM → Preferred network type → LTE only\n2. Or open Phone info (✱#✱#4636#✱#✱) → Set preferred network type\n\nWith root, this app locks and restores it for you and watches VoLTE so calls keep ringing.</string>
+    <string name="open_network_settings">Network settings</string>
+    <string name="radio_info">Phone info</string>
+    <string name="restore_auto">Restore auto</string>
+
+    <string name="manual_hint">Using a pasted WireGuard config — agent is skipped</string>
+    <string name="footer_note">The tunnel is a real WireGuard tunnel. The 4G lock changes the radio mode only; calls depend on your carrier\'s VoLTE service.</string>
+
+    <string name="settings">Settings</string>
+    <string name="save">Save</string>
+    <string name="test_agent">Test agent</string>
+    <string name="agent_url_hint">Agent URL (https://vpn.example.com)</string>
+    <string name="agent_token_hint">Agent token (optional)</string>
+    <string name="daily_cap_hint">Daily cap in MB (0 = unlimited)</string>
+    <string name="manual_config_hint">Paste a WireGuard config (optional — skips the agent)</string>
+    <string name="data_saver">Data Saver (MTU 1280, DNS caching)</string>
+    <string name="agent_ok">Agent reachable ✓</string>
+    <string name="warn_plain_http">Heads up: the agent URL is plain HTTP. Use https:// (or a local address) for real privacy.</string>
+    <string name="agent_bad">Agent not reachable — check URL, token and TLS</string>
+
+    <string name="perm_phone_needed">Phone permission is needed to read signal and VoLTE status</string>
+    <string name="err_agent">Could not reach the agent: %1$s</string>
+    <string name="err_vpn">Tunnel failed: %1$s</string>
+    <string name="err_vpn_permission">VPN permission was denied</string>
+    <string name="err_no_config">No config yet — check the agent or paste one in settings</string>
+    <string name="err_nodes">Could not load servers — check the agent URL in settings</string>
+
+    <string name="notif_channel">VPN status</string>
+    <string name="notif_text">Exit %1$s · tap to open</string>
+</resources>
