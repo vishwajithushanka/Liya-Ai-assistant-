@@ -1,0 +1,5 @@
+# Runtime state and secrets — never commit these
+state/
+nodes.json
+*.log
+.env

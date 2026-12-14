@@ -1,0 +1,17 @@
+{
+  "name": "lia-vpn-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency WireGuard control API for the Lia VPN client",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "start:dry": "DRY_RUN=1 node server.js",
+    "start:coordinator": "MODE=coordinator node server.js"
+  },
+  "license": "MIT"
+}

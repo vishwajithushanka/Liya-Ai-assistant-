@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sg-sin",
+    "country": "Singapore",
+    "city": "Singapore",
+    "flag": "🇸🇬",
+    "ping": 38,
+    "load": 34,
+    "maxMbps": 280,
+    "endpoint": "sg1.vpn.example.com:51820",
+    "publicKey": "REPLACE_WITH_WG_SERVER_PUBLIC_KEY",
+    "exitIp": "103.152.20.18",
+    "agent": "",
+    "token": ""
+  },
+  {
+    "id": "de-fra",
+    "country": "Germany",
+    "city": "Frankfurt",
+    "flag": "🇩🇪",
+    "ping": 162,
+    "load": 52,
+    "maxMbps": 300,
+    "endpoint": "de1.vpn.example.com:51820",
+    "publicKey": "REPLACE_WITH_WG_SERVER_PUBLIC_KEY",
+    "exitIp": "185.204.12.140",
+    "agent": "https://de1.vpn.example.com:8787",
+    "token": "REPLACE_WITH_NODE_AGENT_TOKEN"
+  },
+  {
+    "id": "us-nyc",
+    "country": "United States",
+    "city": "New York",
+    "flag": "🇺🇸",
+    "ping": 201,
+    "load": 59,
+    "maxMbps": 290,
+    "endpoint": "us1.vpn.example.com:51820",
+    "publicKey": "REPLACE_WITH_WG_SERVER_PUBLIC_KEY",
+    "exitIp": "192.0.2.141",
+    "agent": "https://us1.vpn.example.com:8787",
+    "token": "REPLACE_WITH_NODE_AGENT_TOKEN"
+  }
+]

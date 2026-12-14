@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060b16" />
+  <title>Lia VPN — Fast, private, data-aware tunnel</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%9B%A1%EF%B8%8F</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #060b16;
+      --panel-bg: rgba(11, 20, 38, 0.9);
+      --card-bg: rgba(16, 30, 56, 0.72);
+      --card-2: rgba(9, 17, 33, 0.72);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --accent: #00e5ff;
+      --accent-2: #3b82f6;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --success: #10b981;
+      --text-main: #e2f1ff;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.09), transparent 42%),
+        radial-gradient(circle at 84% 78%, rgba(59, 130, 246, 0.11), transparent 46%),
+        var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- header ---------- */
+    .top {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+      padding: 12px 20px;
+      background: rgba(8, 15, 29, 0.82);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101d; font-weight: 700; font-size: 19px;
+      display: grid; place-items: center;
+      box-shadow: 0 6px 22px rgba(0, 229, 255, 0.28);
+    }
+    .brand h1 { font-size: 17px; font-weight: 600; letter-spacing: .2px; }
+    .brand p { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mode-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11.5px; font-weight: 600; letter-spacing: .2px;
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      background: rgba(245, 158, 11, 0.1); color: #fbbf24;
+      white-space: nowrap;
+    }
+    .mode-badge.live {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12); color: #34d399;
+    }
+    .mode-badge i {
+      width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .seg {
+      display: flex; gap: 4px; padding: 3px;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
+      cursor: pointer; font-family: inherit;
+    }
+    .seg button.on { background: rgba(0, 229, 255, 0.16); color: var(--accent); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      font-family: inherit; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main);
+      transition: border-color .18s, background .18s, transform .18s, color .18s;
+    }
+    .btn:hover { border-color: rgba(0, 229, 255, 0.5); background: rgba(0, 229, 255, 0.1); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.ghost { background: transparent; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* ---------- layout ---------- */
+    main {
+      width: 100%; max-width: 1220px; margin: 0 auto;
+      padding: 20px 20px 8px;
+      display: grid; gap: 16px;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: start;
+    }
+    .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(14, 26, 48, 0.86), rgba(8, 15, 29, 0.86));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(10px);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; border-bottom: 1px solid var(--border-soft);
+    }
+    .card-head h2 { font-size: 14px; font-weight: 600; letter-spacing: .2px; }
+    .card-body { padding: 16px; }
+
+    .pill {
+      font-size: 11px; font-weight: 600; letter-spacing: .25px;
+      padding: 4px 9px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.08); white-space: nowrap;
+    }
+    .pill.ok { color: #34d399; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+    .pill.warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); }
+    .pill.bad { color: #f87171; border-color: rgba(239, 68, 68, 0.38); background: rgba(239, 68, 68, 0.1); }
+
+    /* ---------- connect card ---------- */
+    .connect-card {
+      position: relative; overflow: hidden;
+      --orbc: 0, 229, 255;
+      padding-bottom: 4px;
+    }
+    .connect-card.state-connecting { --orbc: 245, 158, 11; }
+    .connect-card.state-connected { --orbc: 16, 185, 129; }
+    .connect-card::after {
+      content: ""; position: absolute; inset: -40% -10% auto -10%; height: 320px;
+      background: radial-gradient(circle at 50% 40%, rgba(var(--orbc), .14), transparent 66%);
+      pointer-events: none; transition: background .5s;
+    }
+    .connect-top {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 16px 0;
+    }
+    .status-line { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #64748b; box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.14);
+      transition: background .3s, box-shadow .3s;
+    }
+    .state-connected .status-dot { background: var(--success); box-shadow: 0 0 0 4px rgba(16, 185, 129, .16), 0 0 12px var(--success); }
+    .state-connecting .status-dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(245, 158, 11, .16), 0 0 12px var(--warn); animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .35; } }
+
+    .orb-wrap { position: relative; display: grid; place-items: center; width: 268px; height: 268px; margin: 4px auto 0; }
+    .orb-glow {
+      position: absolute; inset: 6px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--orbc), .22), transparent 64%);
+      filter: blur(8px); transition: background .5s;
+    }
+    .state-connected .orb-glow { animation: breathe 3.4s ease-in-out infinite; }
+    .state-connecting .orb-glow { animation: breathe 1.1s ease-in-out infinite; }
+    @keyframes breathe { 0%,100% { opacity: .65; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.03); } }
+
+    .orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(var(--orbc), .22); }
+    .r1 { inset: 0; border-style: dashed; animation: spin 30s linear infinite; }
+    .r2 { inset: 24px; border-color: rgba(59, 130, 246, .26); animation: spin 20s linear infinite reverse; }
+    .r3 { inset: 46px; border-color: rgba(var(--orbc), .14); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .orb {
+      position: relative; width: 178px; height: 178px; border-radius: 50%;
+      display: grid; place-items: center; text-align: center;
+      background:
+        radial-gradient(circle at 32% 24%, rgba(var(--orbc), .16), transparent 62%),
+        radial-gradient(circle at 50% 60%, rgba(8, 16, 32, .96), rgba(4, 9, 19, .98));
+      border: 1px solid rgba(var(--orbc), .45);
+      box-shadow:
+        inset 0 0 40px rgba(var(--orbc), .16),
+        0 0 0 10px rgba(var(--orbc), .035),
+        0 18px 60px rgba(0, 0, 0, .45);
+      transition: color .4s, border-color .4s, box-shadow .4s;
+    }
+    .orb svg { width: 54px; height: 54px; color: rgba(var(--orbc), .95); transition: color .4s; filter: drop-shadow(0 0 10px rgba(var(--orbc), .45)); }
+    .orb-state { font-size: 15px; font-weight: 700; letter-spacing: 3px; margin-top: 8px; color: rgba(var(--orbc), 1); }
+    .orb-sub { font-size: 11px; color: var(--text-muted); letter-spacing: .4px; margin-top: 2px; max-width: 130px; }
+
+    .node-select {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 12px;
+      margin: 2px 16px 0; padding: 11px 14px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 13px;
+      cursor: pointer; text-align: left; width: calc(100% - 32px); font-family: inherit;
+      color: var(--text-main); transition: border-color .2s, background .2s;
+    }
+    .node-select:hover { border-color: rgba(0, 229, 255, .45); background: rgba(0, 229, 255, .06); }
+    .flag { font-size: 24px; line-height: 1; }
+    .node-select .ns-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .ns-main strong { font-size: 14px; font-weight: 600; }
+    .ns-main small { font-size: 11.5px; color: var(--text-muted); }
+    .ns-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11.5px; color: var(--text-muted); }
+    .ns-meta b { color: var(--text-main); font-weight: 600; }
+
+    .primary-action { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 10px; }
+    .big-btn {
+      width: 100%; border: none; cursor: pointer; font-family: inherit;
+      padding: 14px; border-radius: 13px; font-size: 15px; font-weight: 700; letter-spacing: .3px;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      background: linear-gradient(135deg, var(--accent), #22d3ee 40%, var(--accent-2));
+      color: #04121f;
+      box-shadow: 0 12px 30px rgba(0, 229, 255, .24);
+      transition: transform .16s, box-shadow .16s, filter .16s;
+    }
+    .big-btn:hover { transform: translateY(-1px); box-shadow: 0 16px 36px rgba(0, 229, 255, .34); }
+    .big-btn:active { transform: translateY(1px); }
+    .big-btn.disconnect {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      box-shadow: 0 12px 30px rgba(239, 68, 68, .24); color: #fff;
+    }
+    .big-btn.connecting { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #221604; }
+
+    .connect-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px 14px; font-size: 11.5px; color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .connect-meta span b { color: var(--text-main); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* ---------- stats ---------- */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat {
+      background: var(--card-2); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+    .stat-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
+    .stat-value small { font-size: 11px; font-weight: 500; color: var(--text-muted); margin-left: 3px; }
+    .stat.down .stat-value { color: #22d3ee; }
+    .stat.up .stat-value { color: #a78bfa; }
+    .stat.ping .stat-value { color: #34d399; }
+
+    .graph-wrap { margin-top: 12px; position: relative; }
+    .graph-wrap canvas { display: block; width: 100%; height: 86px; border-radius: 10px; background: rgba(4, 10, 21, .55); border: 1px solid var(--border-soft); }
+    .graph-legend { display: flex; gap: 14px; margin-top: 7px; font-size: 11px; color: var(--text-muted); }
+    .graph-legend i { display: inline-block; width: 9px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+    .usage { margin-top: 14px; border-top: 1px dashed var(--border-soft); padding-top: 13px; }
+    .usage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .usage-head b { font-size: 15px; font-variant-numeric: tabular-nums; }
+    .usage-head span { color: var(--text-muted); font-size: 11.5px; }
+    .bar { height: 8px; border-radius: 99px; background: rgba(148, 163, 184, .16); overflow: hidden; margin-top: 8px; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .5s ease; }
+    .bar i.warn { background: linear-gradient(90deg, var(--warn), #f97316); }
+    .bar i.bad { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .usage-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 11.5px; color: var(--text-muted); flex-wrap: wrap; }
+    .usage-foot .saved { color: #34d399; font-weight: 600; }
+
+    /* ---------- servers ---------- */
+    .filter-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(148, 163, 184, .06);
+      color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all .16s;
+    }
+    .chip:hover { color: var(--text-main); border-color: rgba(0, 229, 255, .4); }
+    .chip.on { background: rgba(0, 229, 255, .16); border-color: rgba(0, 229, 255, .5); color: var(--accent); }
+
+    .search {
+      width: 100%; font-family: inherit; font-size: 13px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; color: var(--text-main); outline: none; margin-bottom: 10px;
+    }
+    .search:focus { border-color: rgba(0, 229, 255, .55); }
+    .search::placeholder { color: #64748b; }
+
+    .srv-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 336px; overflow-y: auto; padding-right: 4px;
+      scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, .35) transparent;
+    }
+    .srv-list::-webkit-scrollbar { width: 6px; }
+    .srv-list::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, .3); border-radius: 99px; }
+
+    .srv {
+      display: flex; align-items: center; gap: 11px;
+      padding: 9px 11px; border-radius: 11px; width: 100%; text-align: left;
+      background: rgba(148, 163, 184, .045); border: 1px solid transparent;
+      color: var(--text-main); font-family: inherit; cursor: pointer;
+      transition: background .16s, border-color .16s;
+    }
+    .srv:hover { background: rgba(0, 229, 255, .07); border-color: rgba(0, 229, 255, .3); }
+    .srv.on { background: rgba(0, 229, 255, .12); border-color: rgba(0, 229, 255, .48); }
+    .srv .flag { font-size: 21px; }
+    .srv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .srv-main strong { font-size: 13px; font-weight: 600; }
+    .srv-main small { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .srv-meta { display: flex; align-items: center; gap: 8px; }
+    .srv-ping { font-size: 11px; font-weight: 600; color: #34d399; font-variant-numeric: tabular-nums; }
+    .srv-ping.slow { color: #fbbf24; }
+    .srv-ping.vslow { color: #f87171; }
+    .loadbar { width: 34px; height: 4px; border-radius: 99px; background: rgba(148, 163, 184, .2); overflow: hidden; }
+    .loadbar i { display: block; height: 100%; border-radius: 99px; background: #22d3ee; }
+    .loadbar i.hi { background: var(--warn); }
+    .loadbar i.max { background: var(--danger); }
+    .star { border: none; background: transparent; cursor: pointer; font-size: 14px; color: #475569; padding: 2px; line-height: 1; }
+    .star.on { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, .5); }
+    .srv-empty { text-align: center; font-size: 12px; color: var(--text-muted); padding: 22px 8px; }
+
+    /* ---------- settings ---------- */
+    .set-list { display: flex; flex-direction: column; gap: 2px; }
+    .set-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 9px 2px; border-bottom: 1px solid rgba(148, 163, 184, .08);
+    }
+    .set-row:last-child { border-bottom: none; }
+    .set-row .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .set-row b { font-size: 12.5px; font-weight: 600; }
+    .set-row small { font-size: 10.5px; color: var(--text-muted); line-height: 1.35; }
+
+    .switch {
+      appearance: none; -webkit-appearance: none;
+      width: 40px; height: 22px; border-radius: 99px; flex: 0 0 auto;
+      background: rgba(148, 163, 184, .25); border: 1px solid rgba(148, 163, 184, .28);
+      position: relative; cursor: pointer; transition: background .2s, border-color .2s; outline: none;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 16px; height: 16px; border-radius: 50%; background: #cbd5e1;
+      transition: transform .2s, background .2s;
+    }
+    .switch:checked { background: rgba(0, 229, 255, .35); border-color: rgba(0, 229, 255, .65); }
+    .switch:checked::after { transform: translateX(18px); background: var(--accent); }
+    .switch:focus-visible { box-shadow: 0 0 0 3px rgba(0, 229, 255, .25); }
+
+    .select {
+      font-family: inherit; font-size: 12px; color: var(--text-main);
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 9px; outline: none; cursor: pointer; max-width: 168px;
+    }
+    .select:focus { border-color: rgba(0, 229, 255, .55); }
+    .select option { background: #0b1526; color: #e2f1ff; }
+
+    .sub-title {
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--text-muted); margin: 14px 2px 4px;
+    }
+
+    /* privacy */
+    .privacy-top { display: flex; align-items: center; gap: 16px; }
+    .ring-wrap { position: relative; width: 78px; height: 78px; flex: 0 0 auto; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-wrap .ring-bg { fill: none; stroke: rgba(148, 163, 184, .18); stroke-width: 7; }
+    .ring-wrap .ring-fg { fill: none; stroke: url(#scoreGrad); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .5s ease; }
+    .ring-label {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .ring-label small { font-size: 9px; font-weight: 500; color: var(--text-muted); display: block; text-align: center; }
+    .privacy-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .privacy-copy h3 { font-size: 13px; font-weight: 600; }
+    .privacy-copy p { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+    .leak-result {
+      margin-top: 12px; display: grid; gap: 6px;
+      font-size: 11.5px; border-top: 1px dashed var(--border-soft); padding-top: 11px;
+    }
+    .leak-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .leak-line span { color: var(--text-muted); }
+    .leak-line b { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .leak-verdict { font-size: 11.5px; line-height: 1.45; margin-top: 2px; }
+    .leak-verdict.ok { color: #34d399; }
+    .leak-verdict.bad { color: #fbbf24; }
+    .privacy-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    /* ---------- note bar / footer ---------- */
+    .note-bar {
+      max-width: 1220px; margin: 4px auto 0; padding: 0 20px 26px;
+    }
+    .note-inner {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 12px; padding: 12px 14px;
+      font-size: 11.5px; line-height: 1.55; color: #cbd5e1;
+    }
+    .note-inner .ico { font-size: 15px; line-height: 1.3; }
+    .note-inner a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted rgba(0, 229, 255, .5); }
+    .note-inner code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; padding: 1px 5px; border-radius: 5px;
+      background: rgba(148, 163, 184, .14); color: #bae6fd;
+    }
+
+    /* ---------- toasts ---------- */
+    .toasts {
+      position: fixed; right: 16px; bottom: 16px; z-index: 90;
+      display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      pointer-events: none;
+    }
+    .toast {
+      background: rgba(10, 19, 36, .96); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+      max-width: 330px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+      animation: toastIn .22s ease-out; line-height: 1.4;
+    }
+    .toast.warn { border-left-color: var(--warn); }
+    .toast.ok { border-left-color: var(--success); }
+    .toast.err { border-left-color: var(--danger); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+      .orb-wrap { width: 240px; height: 240px; }
+      .orb { width: 162px; height: 162px; }
+    }
+    @media (max-width: 560px) {
+      .top { padding: 10px 14px; }
+      main { padding: 14px 12px 4px; }
+      .note-bar { padding: 0 12px 20px; }
+      .brand h1 { font-size: 15px; }
+      .brand p { display: none; }
+      .orb-wrap { width: 214px; height: 214px; }
+      .orb { width: 148px; height: 148px; }
+      .orb svg { width: 42px; height: 42px; }
+      .orb-state { font-size: 13px; }
+      .stat-value { font-size: 17px; }
+      .card-body { padding: 13px; }
+      .select { max-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="brand-badge">🛡️</div>
+      <div>
+        <h1>Lia VPN</h1>
+        <p data-i18n="tagline">Fast · private · data-aware tunnel</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="mode-badge" id="modeBadge"><i></i><span id="modeText">Preview mode</span></span>
+      <div class="seg" id="langToggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="si">සිං</button>
+      </div>
+      <a class="btn ghost" href="../index.html">◈ Lia AI</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= LEFT ================= -->
+    <div class="col">
+      <section class="card connect-card state-idle" id="connectCard" aria-label="Connection">
+        <div class="connect-top">
+          <div class="status-line">
+            <span class="status-dot"></span>
+            <span id="statusText">Unprotected</span>
+          </div>
+          <span class="pill" id="protocolPill">WireGuard</span>
+        </div>
+
+        <div class="orb-wrap">
+          <div class="orb-glow"></div>
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+          <div class="orb">
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.5 19 5.4v6c0 4.5-2.9 8.5-7 9.6-4.1-1.1-7-5.1-7-9.6v-6L12 2.5Z" />
+                <path d="m8.9 11.6 2.2 2.2 4-4.2" />
+              </svg>
+              <div class="orb-state" id="orbState">OFF</div>
+              <div class="orb-sub" id="orbSub">Tap connect</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="node-select" id="nodeSelect" title="Change server">
+          <span class="flag" id="selFlag">🌐</span>
+          <span class="ns-main">
+            <strong id="selCountry">Fastest server</strong>
+            <small id="selCity">Auto-picks the lowest latency node</small>
+          </span>
+          <span class="ns-meta">
+            <b id="selPing">— ms</b>
+            <span id="selLoad">load —</span>
+          </span>
+          <span aria-hidden="true" style="color:var(--text-muted)">▾</span>
+        </button>
+
+        <div class="primary-action">
+          <button type="button" class="big-btn" id="connectBtn">⚡ Connect</button>
+        </div>
+
+        <div class="connect-meta">
+          <span><span data-i18n="session">Session</span>: <b id="sessionTime">00:00:00</b></span>
+          <span><span data-i18n="exitIp">Exit IP</span>: <b id="exitIp">—</b></span>
+          <span><span data-i18n="yourIp">Your IP</span>: <b id="yourIp">…</b></span>
+        </div>
+      </section>
+
+      <section class="card stats-card" aria-label="Throughput and data usage">
+        <div class="card-head">
+          <h2 data-i18n="liveStats">Live stats</h2>
+          <span class="pill" id="previewTag">preview data</span>
+        </div>
+        <div class="card-body">
+          <div class="stat-grid">
+            <div class="stat down">
+              <span class="stat-label" data-i18n="download">Download</span>
+              <span class="stat-value"><span id="downVal">0.0</span><small>Mbps</small></span>
+            </div>
+            <div class="stat up">
+              <span class="stat-label" data-i18n="upload">Upload</span>
+              <span class="stat-value"><span id="upVal">0.0</span><small>Mbps</small></span>
+            </div>
+            <div class="stat ping">
+              <span class="stat-label" data-i18n="ping">Ping</span>
+              <span class="stat-value"><span id="pingVal">—</span><small>ms</small></span>
+            </div>
+          </div>
+
+          <div class="graph-wrap">
+            <canvas id="graph" height="86" aria-hidden="true"></canvas>
+            <div class="graph-legend">
+              <span><i style="background:#22d3ee"></i><span data-i18n="download">Download</span></span>
+              <span><i style="background:#a78bfa"></i><span data-i18n="upload">Upload</span></span>
+              <span style="margin-left:auto"><span data-i18n="peak">Peak</span>: <b id="peakVal" style="color:#e2f1ff;font-variant-numeric:tabular-nums">0.0</b> Mbps</span>
+            </div>
+          </div>
+
+          <div class="usage">
+            <div class="usage-head">
+              <div><b id="todayVal">0 MB</b> <span data-i18n="usedToday">used today</span></div>
+              <span id="capLabel">No daily cap</span>
+            </div>
+            <div class="bar"><i id="usageBar"></i></div>
+            <div class="usage-foot">
+              <span><span data-i18n="sessionData">This session</span>: <b id="sessionData" style="color:#e2f1ff">0 MB</b></span>
+              <span class="saved">🌱 <span data-i18n="savedBySaver">Data Saver saved</span> ~<b id="savedVal">0 MB</b></span>
+              <button type="button" class="btn btn-sm ghost" id="resetUsage" data-i18n="resetUsage">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= RIGHT ================= -->
+    <div class="col">
+      <section class="card servers-card" id="serversCard" aria-label="Server selection">
+        <div class="card-head">
+          <h2 data-i18n="servers">Servers & country</h2>
+          <span class="pill" id="nodeCount">—</span>
+        </div>
+        <div class="card-body">
+          <input type="search" class="search" id="serverSearch" placeholder="Search country or city…" data-i18n-ph="searchPh" />
+          <div class="filter-row" id="filterRow">
+            <button type="button" class="chip on" data-filter="all" data-i18n="all">All</button>
+            <button type="button" class="chip" data-filter="fast" data-i18n="fastest">Fastest</button>
+            <button type="button" class="chip" data-filter="fav" data-i18n="favourites">Favourites</button>
+            <button type="button" class="chip" data-filter="streaming" data-i18n="streaming">Streaming</button>
+            <button type="button" class="chip" data-filter="p2p" data-i18n="p2p">P2P</button>
+            <button type="button" class="chip" data-filter="gaming" data-i18n="gaming">Gaming</button>
+          </div>
+          <div class="srv-list" id="srvList"></div>
+        </div>
+      </section>
+
+      <section class="card settings-card" aria-label="Settings">
+        <div class="card-head">
+          <h2 data-i18n="settings">Settings</h2>
+          <span class="pill" id="splitPill">Kill switch ON</span>
+        </div>
+        <div class="card-body">
+          <div class="set-row">
+            <div class="txt">
+              <b data-i18n="protocol">Protocol</b>
+              <small data-i18n="protocolSub">WireGuard is fastest; OpenVPN TCP survives strict networks.</small>
+            </div>
+            <select class="select" id="protocolSel">
+              <option value="wireguard">WireGuard</option>
+              <option value="openvpn-udp">OpenVPN UDP</option>
+              <option value="openvpn-tcp">OpenVPN TCP</option>
+              <option value="ikev2">IKEv2</option>
+              <option value="shadowsocks">Shadowsocks</option>
+            </select>
+          </div>
+
+          <div class="sub-title" data-i18n="privacyTitle">Privacy &amp; safety</div>
+          <div class="set-list" id="privacyToggles"></div>
+
+          <div class="sub-title" data-i18n="dataTitle">Data &amp; connectivity</div>
+          <div class="set-list" id="dataToggles"></div>
+
+          <div class="set-row">
+            <div class="txt">
+              <b data-i18n="dailyCap">Daily data cap</b>
+              <small data-i18n="dailyCapSub">Auto-disconnects when the cap is reached.</small>
+            </div>
+            <select class="select" id="capSel">
+              <option value="0">Unlimited</option>
+              <option value="500">500 MB</option>
+              <option value="1024">1 GB</option>
+              <option value="2048">2 GB</option>
+              <option value="5120">5 GB</option>
+              <option value="10240">10 GB</option>
+            </select>
+          </div>
+
+          <div class="set-row">
+            <div class="txt">
+              <b data-i18n="splitTunnel">Split tunneling</b>
+              <small data-i18n="splitSub">Keep big downloads outside the tunnel to save data &amp; speed.</small>
+            </div>
+            <select class="select" id="splitSel">
+              <option value="all">All apps</option>
+              <option value="browser">Browsers only</option>
+              <option value="exclude">Exclude heavy apps</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card privacy-card" aria-label="Privacy">
+        <div class="card-head">
+          <h2 data-i18n="privacy">Privacy</h2>
+          <span class="pill ok" data-i18n="noLogs">No-logs</span>
+        </div>
+        <div class="card-body">
+          <div class="privacy-top">
+            <div class="ring-wrap">
+              <svg width="78" height="78" viewBox="0 0 78 78" aria-hidden="true">
+                <defs>
+                  <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#00e5ff" />
+                    <stop offset="100%" stop-color="#3b82f6" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="39" cy="39" r="33" />
+                <circle class="ring-fg" id="scoreRing" cx="39" cy="39" r="33" stroke-dasharray="0 999" />
+              </svg>
+              <div class="ring-label"><div><span id="scoreVal">0</span><small>score</small></div></div>
+            </div>
+            <div class="privacy-copy">
+              <h3 id="scoreTitle">Strong protection</h3>
+              <p id="scoreCopy">Kill switch, DNS leak protection and IPv6 blocking keep your real IP out of sight.</p>
+            </div>
+          </div>
+
+          <div class="leak-result" id="leakResult">
+            <div class="leak-line"><span data-i18n="publicIp">Public IP</span><b id="leakIp">—</b></div>
+            <div class="leak-line"><span data-i18n="dnsStatus">DNS</span><b id="leakDns">—</b></div>
+            <div class="leak-line"><span data-i18n="verdict">Verdict</span><b id="leakVerdict">Not tested</b></div>
+            <div class="leak-verdict" id="leakNote">Run a test to compare your real IP with the tunnel exit.</div>
+          </div>
+
+          <div class="privacy-actions">
+            <button type="button" class="btn btn-sm" id="leakBtn" data-i18n="runLeakTest">🔍 Run leak test</button>
+            <button type="button" class="btn btn-sm ghost" id="copyConfBtn" data-i18n="copyConfig">⧉ Copy config</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="note-bar">
+    <div class="note-inner">
+      <span class="ico">⚠️</span>
+      <div id="noteBody">
+        <strong>Preview mode.</strong> This page is the full Lia VPN client UI, and the tunnel is simulated here.
+        Run the zero-dependency agent plus a WireGuard node (in <code>vpn/backend</code> and <code>vpn/deploy</code>) to
+        turn every button into a real encrypted tunnel. <a href="./README.md">Read the setup guide →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1. DATA
+       ============================================================ */
+    const NODES = [
+      { id: 'in-che',  country: 'India',         flag: '🇮🇳', city: 'Chennai',      region: 'Asia',        ping: 24,  load: 62, max: 200, exitIp: '103.152.18.44',  tags: [] },
+      { id: 'in-mum',  country: 'India',         flag: '🇮🇳', city: 'Mumbai',       region: 'Asia',        ping: 29,  load: 55, max: 220, exitIp: '103.152.19.71',  tags: ['gaming'] },
+      { id: 'sg-sin',  country: 'Singapore',     flag: '🇸🇬', city: 'Singapore',    region: 'Asia',        ping: 38,  load: 34, max: 280, exitIp: '103.152.20.18',  tags: ['streaming', 'gaming'] },
+      { id: 'my-kul',  country: 'Malaysia',      flag: '🇲🇾', city: 'Kuala Lumpur', region: 'Asia',        ping: 46,  load: 29, max: 200, exitIp: '103.152.21.133', tags: [] },
+      { id: 'id-jkt',  country: 'Indonesia',     flag: '🇮🇩', city: 'Jakarta',      region: 'Asia',        ping: 53,  load: 44, max: 180, exitIp: '103.152.22.90',  tags: [] },
+      { id: 'th-bkk',  country: 'Thailand',      flag: '🇹🇭', city: 'Bangkok',      region: 'Asia',        ping: 58,  load: 37, max: 170, exitIp: '103.152.23.5',   tags: [] },
+      { id: 'ae-dxb',  country: 'UAE',           flag: '🇦🇪', city: 'Dubai',        region: 'Middle East', ping: 74,  load: 41, max: 210, exitIp: '185.204.10.62',  tags: ['gaming'] },
+      { id: 'bd-dac',  country: 'Bangladesh',    flag: '🇧🇩', city: 'Dhaka',        region: 'Asia',        ping: 84,  load: 58, max: 150, exitIp: '103.152.24.77',  tags: [] },
+      { id: 'hk-hkg',  country: 'Hong Kong',     flag: '🇭🇰', city: 'Hong Kong',    region: 'Asia',        ping: 96,  load: 57, max: 230, exitIp: '103.152.25.11',  tags: [] },
+      { id: 'jp-tyo',  country: 'Japan',         flag: '🇯🇵', city: 'Tokyo',        region: 'Asia',        ping: 112, load: 45, max: 260, exitIp: '103.152.26.204', tags: ['streaming'] },
+      { id: 'kr-sel',  country: 'South Korea',   flag: '🇰🇷', city: 'Seoul',        region: 'Asia',        ping: 126, load: 33, max: 240, exitIp: '103.152.27.19',  tags: [] },
+      { id: 'tr-ist',  country: 'Türkiye',       flag: '🇹🇷', city: 'Istanbul',     region: 'Europe',      ping: 141, load: 46, max: 180, exitIp: '185.204.11.88',  tags: [] },
+      { id: 'au-syd',  country: 'Australia',     flag: '🇦🇺', city: 'Sydney',       region: 'Oceania',     ping: 158, load: 27, max: 170, exitIp: '103.152.28.60',  tags: [] },
+      { id: 'de-fra',  country: 'Germany',       flag: '🇩🇪', city: 'Frankfurt',    region: 'Europe',      ping: 162, load: 52, max: 300, exitIp: '185.204.12.140', tags: ['streaming'] },
+      { id: 'nl-ams',  country: 'Netherlands',   flag: '🇳🇱', city: 'Amsterdam',    region: 'Europe',      ping: 166, load: 39, max: 300, exitIp: '185.204.13.23',  tags: ['p2p'] },
+      { id: 'gb-lon',  country: 'United Kingdom',flag: '🇬🇧', city: 'London',       region: 'Europe',      ping: 169, load: 61, max: 280, exitIp: '185.204.14.201', tags: ['streaming'] },
+      { id: 'fr-par',  country: 'France',        flag: '🇫🇷', city: 'Paris',        region: 'Europe',      ping: 172, load: 47, max: 260, exitIp: '185.204.15.99',  tags: [] },
+      { id: 'ch-zrh',  country: 'Switzerland',   flag: '🇨🇭', city: 'Zürich',       region: 'Europe',      ping: 175, load: 22, max: 220, exitIp: '185.204.16.54',  tags: ['p2p'] },
+      { id: 'se-sto',  country: 'Sweden',        flag: '🇸🇪', city: 'Stockholm',    region: 'Europe',      ping: 179, load: 18, max: 200, exitIp: '185.204.17.37',  tags: ['p2p'] },
+      { id: 'pl-waw',  country: 'Poland',        flag: '🇵🇱', city: 'Warsaw',       region: 'Europe',      ping: 167, load: 31, max: 210, exitIp: '185.204.18.176', tags: [] },
+      { id: 'us-nyc',  country: 'United States', flag: '🇺🇸', city: 'New York',     region: 'Americas',    ping: 201, load: 59, max: 290, exitIp: '192.0.2.141',    tags: ['streaming'] },
+      { id: 'us-lax',  country: 'United States', flag: '🇺🇸', city: 'Los Angeles',  region: 'Americas',    ping: 214, load: 62, max: 280, exitIp: '192.0.2.77',     tags: ['streaming'] },
+      { id: 'ca-tor',  country: 'Canada',        flag: '🇨🇦', city: 'Toronto',      region: 'Americas',    ping: 208, load: 30, max: 240, exitIp: '192.0.2.203',    tags: [] },
+      { id: 'br-gru',  country: 'Brazil',        flag: '🇧🇷', city: 'São Paulo',    region: 'Americas',    ping: 289, load: 24, max: 150, exitIp: '192.0.2.55',     tags: [] },
+      { id: 'za-jnb',  country: 'South Africa',  flag: '🇿🇦', city: 'Johannesburg', region: 'Africa',      ping: 304, load: 21, max: 120, exitIp: '192.0.2.188',    tags: [] }
+    ];
+
+    const PROTO = {
+      wireguard:      { label: 'WireGuard',     factor: 1.00 },
+      'openvpn-udp':  { label: 'OpenVPN UDP',   factor: 0.84 },
+      'openvpn-tcp':  { label: 'OpenVPN TCP',   factor: 0.61 },
+      ikev2:          { label: 'IKEv2',         factor: 0.80 },
+      shadowsocks:    { label: 'Shadowsocks',   factor: 0.90 }
+    };
+
+    const I18N = {
+      en: {
+        tagline: 'Fast · private · data-aware tunnel',
+        protectedTxt: 'Protected', unprotected: 'Unprotected', connecting: 'Connecting…',
+        connect: 'Connect', disconnect: 'Disconnect', cancel: 'Cancel',
+        tapToConnect: 'Tap connect', handshaking: 'Handshaking…', tunnelUp: 'Tunnel encrypted',
+        fastest: 'Fastest server', autoHint: 'Auto-picks the lowest latency node',
+        session: 'Session', yourIp: 'Your IP', exitIp: 'Exit IP',
+        liveStats: 'Live stats', download: 'Download', upload: 'Upload', ping: 'Ping', peak: 'Peak',
+        usedToday: 'used today', sessionData: 'This session', savedBySaver: 'Data Saver saved',
+        resetUsage: 'Reset', noDailyCap: 'No daily cap',
+        servers: 'Servers & country', searchPh: 'Search country or city…',
+        all: 'All', favourites: 'Favourites', streaming: 'Streaming', p2p: 'P2P', gaming: 'Gaming',
+        settings: 'Settings', privacyTitle: 'Privacy & safety', dataTitle: 'Data & connectivity',
+        protocol: 'Protocol', protocolSub: 'WireGuard is fastest; OpenVPN TCP survives strict networks.',
+        dailyCap: 'Daily data cap', dailyCapSub: 'Auto-disconnects when the cap is reached.',
+        splitTunnel: 'Split tunneling', splitSub: 'Keep big downloads outside the tunnel to save data & speed.',
+        privacy: 'Privacy', noLogs: 'No-logs', publicIp: 'Public IP', dnsStatus: 'DNS',
+        verdict: 'Verdict', runLeakTest: '🔍 Run leak test', copyConfig: '⧉ Copy config',
+        notTested: 'Not tested', pass: 'PASS', fail: 'EXPOSED',
+        killSwitch: 'Kill switch', killSwitchSub: 'Blocks all traffic if the tunnel drops.',
+        dnsLeak: 'DNS leak protection', dnsLeakSub: 'Resolve DNS inside the tunnel only.',
+        ipv6: 'Block IPv6 leaks', ipv6Sub: 'Prevents IPv6 traffic escaping the tunnel.',
+        autoWifi: 'Auto-connect on untrusted Wi-Fi', autoWifiSub: 'Joins the tunnel on public networks.',
+        autoReconnect: 'Auto-reconnect', autoReconnectSub: 'Restores the tunnel after network changes.',
+        dataSaver: 'Data Saver', dataSaverSub: 'Lower MTU + DNS caching trims overhead.',
+        allowLan: 'Allow LAN access', allowLanSub: 'Keep printers and local devices reachable.',
+        unlimited: 'Unlimited'
+      },
+      si: {
+        tagline: 'වේගවත් · පුද්ගලික · දත්ත ඉතිරි කරන ටනලය',
+        protectedTxt: 'ආරක්ෂිතයි', unprotected: 'ආරක්ෂාවක් නැත', connecting: 'සම්බන්ධ වෙමින්…',
+        connect: 'සම්බන්ධ වන්න', disconnect: 'විසන්ධි කරන්න', cancel: 'අවලංගු',
+        tapToConnect: 'සම්බන්ධ වීමට තට්ටු කරන්න', handshaking: 'සම්බන්ධ වෙමින්…', tunnelUp: 'ටනලය සක්‍රීයයි',
+        fastest: 'වේගවත්ම සර්වර්', autoHint: 'අඩුම ප්‍රමාදය ඇති සර්වර් ස්වයංක්‍රීයව තෝරයි',
+        session: 'සැසිය', yourIp: 'ඔබේ IP', exitIp: 'පිටවන IP',
+        liveStats: 'සජීවී තත්ත්වය', download: 'බාගැනීම', upload: 'යැවීම', ping: 'පින්', peak: 'උපරිම',
+        usedToday: 'අද භාවිතය', sessionData: 'මෙම සැසිය', savedBySaver: 'Data Saver ඉතිරිය',
+        resetUsage: 'මකන්න', noDailyCap: 'දෛනික සීමාවක් නැත',
+        servers: 'සර්වර් සහ රට', searchPh: 'රට හෝ නගරය සොයන්න…',
+        all: 'සියල්ල', favourites: 'ප්‍රියතම', streaming: 'ස්ට්‍රීමින්', p2p: 'P2P', gaming: 'ගේමින්',
+        settings: 'සැකසුම්', privacyTitle: 'පෞද්ගලිකත්වය සහ ආරක්ෂාව', dataTitle: 'දත්ත සහ සම්බන්ධතාව',
+        protocol: 'ප්‍රොටෝකෝලය', protocolSub: 'WireGuard වේගවත්මයි; දැඩි නෙට්වර්කවලට OpenVPN TCP.',
+        dailyCap: 'දෛනික දත්ත සීමාව', dailyCapSub: 'සීමාවට පැමිණි විට ස්වයංක්‍රීයව විසන්ධි වේ.',
+        splitTunnel: 'ස්ප්ලිට් ටනලින්', splitSub: 'විශාල බාගැනීම් ටනලයෙන් පිටත තබා දත්ත ඉතිරි කරන්න.',
+        privacy: 'පෞද්ගලිකත්වය', noLogs: 'ලොග් නැත', publicIp: 'පොදු IP', dnsStatus: 'DNS',
+        verdict: 'ප්‍රතිඵලය', runLeakTest: '🔍 ලීක් පරීක්ෂාව', copyConfig: '⧉ කොන්ෆිග් පිටපත්',
+        notTested: 'පරීක්ෂා කර නැත', pass: 'සමත්', fail: 'නිරාවරණය',
+        killSwitch: 'කිල් ස්විච්', killSwitchSub: 'ටනලය බිඳුණොත් සියලු ට්‍රැෆික් නවතී.',
+        dnsLeak: 'DNS ලීක් ආරක්ෂණය', dnsLeakSub: 'DNS ටනලය තුළම විසඳයි.',
+        ipv6: 'IPv6 ලීක් අවහිර කිරීම', ipv6Sub: 'IPv6 ට්‍රැෆික් ටනලයෙන් පිටතට යාම වළක්වයි.',
+        autoWifi: 'අවිශ්වාස Wi-Fi වලට ස්වයං සම්බන්ධතාව', autoWifiSub: 'පොදු නෙට්වර්කවලදී ස්වයංක්‍රීයව සම්බන්ධ වේ.',
+        autoReconnect: 'ස්වයං නැවත සම්බන්ධතාව', autoReconnectSub: 'නෙට්වර්ක් වෙනස් වූ විට නැවත සම්බන්ධ වේ.',
+        dataSaver: 'දත්ත ඉතිරි කිරීම', dataSaverSub: 'අඩු MTU + DNS කෑෂ් මගින් අතිරික්තය අඩු කරයි.',
+        allowLan: 'LAN ප්‍රවේශයට ඉඩ දෙන්න', allowLanSub: 'ප්‍රින්ටර් සහ දේශීය උපාංග සම්බන්ධව තබයි.',
+        unlimited: 'අසීමිත'
+      }
+    };
+
+    const PRIVACY_TOGGLES = [
+      { key: 'killSwitch',   label: 'killSwitch',   sub: 'killSwitchSub',   value: 24 },
+      { key: 'dnsLeak',      label: 'dnsLeak',      sub: 'dnsLeakSub',      value: 20 },
+      { key: 'ipv6',         label: 'ipv6',         sub: 'ipv6Sub',         value: 14 },
+      { key: 'autoWifi',     label: 'autoWifi',     sub: 'autoWifiSub',     value: 12 },
+      { key: 'autoReconnect',label: 'autoReconnect',sub: 'autoReconnectSub',value: 8 }
+    ];
+    const DATA_TOGGLES = [
+      { key: 'dataSaver', label: 'dataSaver', sub: 'dataSaverSub' },
+      { key: 'allowLan',  label: 'allowLan',  sub: 'allowLanSub' }
+    ];
+
+    const STORE_KEY = 'lia_vpn_v1';
+    const USAGE_KEY = 'lia_vpn_usage_v1';
+    const API_KEY = 'lia_vpn_api_base';
+
+    /* ============================================================
+       2. STATE
+       ============================================================ */
+    const saved = readJSON(STORE_KEY) || {};
+    const state = {
+      lang: saved.lang === 'si' ? 'si' : 'en',
+      nodeId: saved.nodeId || 'auto',
+      protocol: saved.protocol || 'wireguard',
+      capMB: Number(saved.capMB) || 0,
+      split: saved.split || 'all',
+      favs: Array.isArray(saved.favs) ? saved.favs : ['sg-sin', 'gb-lon'],
+      settings: Object.assign({
+        killSwitch: true, dnsLeak: true, ipv6: true,
+        autoWifi: true, autoReconnect: true, dataSaver: true, allowLan: false
+      }, saved.settings || {}),
+
+      connected: false,
+      connecting: false,
+      uptime: 0,
+      down: 0,
+      up: 0,
+      peak: 0,
+      phase: null,
+      phaseLeft: 0,
+      sessionMB: 0,
+      todayMB: 0,
+      savedMB: 0,
+      exitIp: '—',
+      yourIp: '—',
+      publicIp: '—',
+      agent: null,
+      filter: 'all',
+      query: '',
+      samples: [],
+      node: null,
+      leak: null
+    };
+
+    const usage = readJSON(USAGE_KEY);
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (usage && usage.date === todayKey) {
+      state.todayMB = Number(usage.mb) || 0;
+      state.savedMB = Number(usage.saved) || 0;
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      card: $('connectCard'), statusText: $('statusText'), orbState: $('orbState'), orbSub: $('orbSub'),
+      protocolPill: $('protocolPill'), selFlag: $('selFlag'), selCountry: $('selCountry'),
+      selCity: $('selCity'), selPing: $('selPing'), selLoad: $('selLoad'),
+      nodeSelect: $('nodeSelect'), connectBtn: $('connectBtn'),
+      sessionTime: $('sessionTime'), exitIp: $('exitIp'), yourIp: $('yourIp'),
+      downVal: $('downVal'), upVal: $('upVal'), pingVal: $('pingVal'), peakVal: $('peakVal'),
+      todayVal: $('todayVal'), sessionData: $('sessionData'), savedVal: $('savedVal'),
+      capLabel: $('capLabel'), usageBar: $('usageBar'), resetUsage: $('resetUsage'),
+      graph: $('graph'), srvList: $('srvList'), serverSearch: $('serverSearch'),
+      filterRow: $('filterRow'), nodeCount: $('nodeCount'),
+      protocolSel: $('protocolSel'), capSel: $('capSel'), splitSel: $('splitSel'),
+      privacyToggles: $('privacyToggles'), dataToggles: $('dataToggles'),
+      splitPill: $('splitPill'), scoreRing: $('scoreRing'), scoreVal: $('scoreVal'),
+      scoreTitle: $('scoreTitle'), scoreCopy: $('scoreCopy'),
+      leakIp: $('leakIp'), leakDns: $('leakDns'), leakVerdict: $('leakVerdict'), leakNote: $('leakNote'),
+      leakBtn: $('leakBtn'), copyConfBtn: $('copyConfBtn'),
+      modeBadge: $('modeBadge'), modeText: $('modeText'), previewTag: $('previewTag'),
+      langToggle: $('langToggle'), toasts: $('toasts'), noteBody: $('noteBody'),
+      serversCard: $('serversCard')
+    };
+
+    /* ============================================================
+       3. HELPERS
+       ============================================================ */
+    function readJSON(key) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+    }
+    function saveJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* quota / private mode */ }
+    }
+    function persist() {
+      saveJSON(STORE_KEY, {
+        lang: state.lang, nodeId: state.nodeId, protocol: state.protocol,
+        capMB: state.capMB, split: state.split, favs: state.favs, settings: state.settings
+      });
+    }
+    function persistUsage() {
+      saveJSON(USAGE_KEY, { date: todayKey, mb: state.todayMB, saved: state.savedMB });
+    }
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+    function fmtMB(mb) {
+      if (!mb || mb < 0.05) return '0 MB';
+      if (mb < 1) return (mb * 1024).toFixed(0) + ' KB';
+      if (mb < 10) return mb.toFixed(2) + ' MB';
+      if (mb < 100) return mb.toFixed(1) + ' MB';
+      if (mb < 1024) return Math.round(mb) + ' MB';
+      return (mb / 1024).toFixed(2) + ' GB';
+    }
+    function fmtClock(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return h + ':' + m + ':' + s;
+    }
+    function toast(msg, kind) {
+      const node = document.createElement('div');
+      node.className = 'toast' + (kind ? ' ' + kind : '');
+      node.textContent = msg;
+      el.toasts.appendChild(node);
+      setTimeout(() => {
+        node.style.transition = 'opacity .3s, transform .3s';
+        node.style.opacity = '0';
+        node.style.transform = 'translateY(6px)';
+        setTimeout(() => node.remove(), 320);
+      }, 3600);
+    }
+
+    /* ============================================================
+       4. NODES
+       ============================================================ */
+    function fastestNode() {
+      return NODES.slice().sort((a, b) => a.ping - b.ping)[0];
+    }
+    function activeNode() {
+      if (state.nodeId === 'auto') return fastestNode();
+      return NODES.find((n) => n.id === state.nodeId) || fastestNode();
+    }
+    function pingClass(ms) { return ms < 80 ? '' : ms < 160 ? 'slow' : 'vslow'; }
+
+    function visibleNodes() {
+      const q = state.query.trim().toLowerCase();
+      let list = NODES.filter((n) => {
+        if (state.filter === 'fav' && !state.favs.includes(n.id)) return false;
+        if (state.filter === 'streaming' && !n.tags.includes('streaming')) return false;
+        if (state.filter === 'p2p' && !n.tags.includes('p2p')) return false;
+        if (state.filter === 'gaming' && !n.tags.includes('gaming')) return false;
+        if (!q) return true;
+        return (n.country + ' ' + n.city + ' ' + n.region).toLowerCase().includes(q);
+      });
+      if (state.filter === 'fast') list = list.slice().sort((a, b) => a.ping - b.ping).slice(0, 8);
+      return list;
+    }
+
+    function renderNodes() {
+      const list = visibleNodes();
+      const active = activeNode();
+      el.nodeCount.textContent = NODES.length + ' nodes';
+      el.srvList.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'srv-empty';
+        empty.textContent = state.lang === 'si' ? 'ගැලපෙන සර්වර් නැත' : 'No matching servers';
+        el.srvList.appendChild(empty);
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      list.forEach((n) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'srv' + (state.nodeId !== 'auto' && n.id === active.id ? ' on' : '');
+        btn.dataset.id = n.id;
+        const isFav = state.favs.includes(n.id);
+        const loadCls = n.load > 75 ? 'max' : n.load > 55 ? 'hi' : '';
+        const tagTxt = n.tags.length ? n.tags.map((x) => (x === 'streaming' ? '🎬' : x === 'p2p' ? '⇄' : '🎮')).join(' ') + ' · ' : '';
+        btn.innerHTML =
+          '<span class="flag">' + n.flag + '</span>' +
+          '<span class="srv-main"><strong>' + n.country + '</strong>' +
+          '<small>' + n.city + ' · ' + tagTxt + n.max + ' Mbps</small></span>' +
+          '<span class="srv-meta"><span class="srv-ping ' + pingClass(n.ping) + '">' + n.ping + ' ms</span>' +
+          '<span class="loadbar" title="load ' + n.load + '%"><i class="' + loadCls + '" style="width:' + n.load + '%"></i></span></span>' +
+          '<span class="star' + (isFav ? ' on' : '') + '" role="button" tabindex="0" data-fav="' + n.id + '" aria-label="favourite">' + (isFav ? '★' : '☆') + '</span>';
+        frag.appendChild(btn);
+      });
+      el.srvList.appendChild(frag);
+    }
+
+    function mergeAgentNodes(agentNodes) {
+      if (!Array.isArray(agentNodes) || !agentNodes.length) return;
+      const merged = agentNodes.map((an) => {
+        const local = NODES.find((n) => n.id === an.id) || {};
+        return {
+          id: an.id,
+          country: an.country || local.country || an.id,
+          city: an.city || local.city || '',
+          flag: an.flag || local.flag || '🌐',
+          ping: an.ping || local.ping || 60,
+          load: an.load != null ? an.load : (local.load != null ? local.load : 20),
+          max: an.maxMbps || local.max || 200,
+          exitIp: an.exitIp || local.exitIp || null,
+          tags: local.tags || [],
+          region: local.region || ''
+        };
+      });
+      NODES.length = 0;
+      merged.forEach((n) => NODES.push(n));
+      if (state.nodeId !== 'auto' && !NODES.some((n) => n.id === state.nodeId)) state.nodeId = 'auto';
+      persist();
+      renderNodes();
+      renderSelected();
+    }
+
+    function renderSelected() {
+      const n = activeNode();
+      const auto = state.nodeId === 'auto';
+      el.selFlag.textContent = auto ? '🌐' : n.flag;
+      el.selCountry.textContent = auto ? t('fastest') : n.country;
+      el.selCity.textContent = auto ? t('autoHint') : n.city + ' · ' + n.max + ' Mbps';
+      el.selPing.textContent = n.ping + ' ms';
+      el.selLoad.textContent = 'load ' + n.load + '%';
+      if (!state.connected && !state.connecting) el.pingVal.textContent = n.ping;
+    }
+
+    /* ============================================================
+       5. CONNECT / DISCONNECT
+       ============================================================ */
+    function render() {
+      const card = el.card;
+      card.classList.toggle('state-connected', state.connected);
+      card.classList.toggle('state-connecting', !state.connected && state.connecting);
+      card.classList.toggle('state-idle', !state.connected && !state.connecting);
+
+      if (state.connecting) {
+        el.statusText.textContent = t('connecting');
+        el.orbState.textContent = '…';
+        el.orbSub.textContent = t('handshaking');
+        el.connectBtn.textContent = '✕ ' + t('cancel');
+        el.connectBtn.className = 'big-btn connecting';
+      } else if (state.connected) {
+        el.statusText.textContent = t('protectedTxt');
+        el.orbState.textContent = 'ON';
+        el.orbSub.textContent = activeNode().country + ' · ' + PROTO[state.protocol].label;
+        el.connectBtn.textContent = '⏻ ' + t('disconnect');
+        el.connectBtn.className = 'big-btn disconnect';
+      } else {
+        el.statusText.textContent = t('unprotected');
+        el.orbState.textContent = 'OFF';
+        el.orbSub.textContent = t('tapToConnect');
+        el.connectBtn.textContent = '⚡ ' + t('connect');
+        el.connectBtn.className = 'big-btn';
+      }
+      el.protocolPill.textContent = PROTO[state.protocol].label;
+      el.splitPill.textContent = 'Kill switch ' + (state.settings.killSwitch ? 'ON' : 'OFF');
+      el.splitPill.className = 'pill ' + (state.settings.killSwitch ? 'ok' : 'warn');
+      el.exitIp.textContent = state.connected ? state.exitIp : '—';
+      el.previewTag.textContent = state.agent ? 'live agent' : 'preview data';
+      el.previewTag.className = 'pill ' + (state.agent ? 'ok' : '');
+    }
+
+    async function startConnect() {
+      if (state.connecting || state.connected) return;
+      const node = activeNode();
+      if (state.capMB > 0 && state.todayMB >= state.capMB) {
+        toast(state.lang === 'si'
+          ? 'දෛනික දත්ත සීමාව ඉක්මවා ඇත. සීමාව වැඩි කරන්න හෝ දත්ත යළි සකසන්න.'
+          : 'Daily data cap reached. Raise the cap or reset usage first.', 'warn');
+        return;
+      }
+      state.connecting = true;
+      render();
+      toast((state.lang === 'si' ? 'සම්බන්ධ වෙමින්: ' : 'Connecting to ') + node.country + ' · ' + node.city);
+      el.pingVal.textContent = '…';
+
+      if (state.agent) {
+        const ok = await connectAgent(node);
+        if (!ok) { state.connecting = false; render(); return; }
+      } else {
+        await sleep(900 + Math.random() * 900);
+        if (!state.connecting) return;                       // cancelled while handshaking
+        simReset();
+      }
+
+      state.connecting = false;
+      state.connected = true;
+      state.node = node;
+      state.uptime = 0;
+      state.sessionMB = 0;
+      state.peak = 0;
+      state.capWarned = false;
+      state.samples = [];
+      if (!state.agent) state.exitIp = node.exitIp;
+      render();
+      renderSelected();
+      toast((state.lang === 'si' ? 'සම්බන්ධයි · ' : 'Connected · ') + node.flag + ' ' + node.country, 'ok');
+      if (state.settings.dataSaver) {
+        setTimeout(() => toast(state.lang === 'si'
+          ? 'දත්ත ඉතිරි කිරීම සක්‍රීයයි — MTU 1280, DNS කෑෂ් කර ඇත.'
+          : 'Data Saver on — MTU 1280 and in-tunnel DNS caching enabled.', 'ok'), 1200);
+      }
+    }
+
+    async function stopConnect() {
+      if (state.connecting) {
+        state.connecting = false;
+        state.down = 0; state.up = 0;
+        render();
+        toast(state.lang === 'si' ? 'සම්බන්ධතාව අවලංගු කරන ලදි' : 'Connection cancelled');
+        return;
+      }
+      if (!state.connected) return;
+      await disconnectAgent();
+      const used = state.sessionMB;
+      state.connected = false;
+      state.down = 0; state.up = 0;
+      state.exitIp = '—';
+      state.samples = [];
+      persistUsage();
+      render();
+      renderStats(true);
+      toast((state.lang === 'si' ? 'විසන්ධි විය · ' : 'Disconnected · ') + fmtMB(used) + ' ' + (state.lang === 'si' ? 'භාවිතය' : 'used'), 'warn');
+    }
+
+    /* ============================================================
+       6. STATS / SIMULATION
+       ============================================================ */
+    function simReset() {
+      state.down = 0; state.up = 0;
+      state.phase = 'idle'; state.phaseLeft = 2 + Math.random() * 4;
+    }
+
+    function simStep() {
+      if (!state.connected) {
+        state.down *= 0.55;
+        state.up *= 0.55;
+        if (state.down < 0.05) state.down = 0;
+        if (state.up < 0.05) state.up = 0;
+        return;
+      }
+      const node = state.node || activeNode();
+      const factor = PROTO[state.protocol].factor * (state.settings.dataSaver ? 0.97 : 1);
+      state.phaseLeft -= 1;
+      if (state.phaseLeft <= 0) {
+        const r = Math.random();
+        state.phase = r < 0.5 ? 'idle' : r < 0.85 ? 'browse' : 'burst';
+        state.phaseLeft = 2 + Math.floor(Math.random() * 6);
+      }
+      let target;
+      if (state.phase === 'idle') target = 0.3 + Math.random() * 2.2;
+      else if (state.phase === 'browse') target = 8 + Math.random() * 32;
+      else target = 60 + Math.random() * (node.max - 60);
+      target = Math.min(target * factor, node.max * factor);
+      state.down += (target - state.down) * 0.62;
+      state.up += (Math.max(0.2, target * (0.18 + Math.random() * 0.22)) - state.up) * 0.55;
+      if (state.down > state.peak) state.peak = state.down;
+
+      const mb = (state.down + state.up) / 8;         // Mbps → MB per second
+      state.sessionMB += mb;
+      state.todayMB += mb;
+      if (state.settings.dataSaver) state.savedMB += mb * 0.06;
+
+      state.samples.push({ d: state.down, u: state.up });
+      if (state.samples.length > 64) state.samples.shift();
+    }
+
+    function renderStats(force) {
+      el.downVal.textContent = state.down.toFixed(1);
+      el.upVal.textContent = state.up.toFixed(1);
+      el.peakVal.textContent = state.peak.toFixed(1);
+      el.pingVal.textContent = state.connected ? activeNode().ping : (state.connecting ? '…' : activeNode().ping);
+      el.sessionData.textContent = fmtMB(state.sessionMB);
+      el.todayVal.textContent = fmtMB(state.todayMB);
+      el.savedVal.textContent = fmtMB(state.savedMB);
+
+      const cap = state.capMB;
+      if (!cap) {
+        el.capLabel.textContent = t('noDailyCap');
+        el.usageBar.style.width = '0%';
+        el.usageBar.className = '';
+      } else {
+        const pct = clamp((state.todayMB / cap) * 100, 0, 100);
+        el.capLabel.textContent = (state.lang === 'si' ? 'සීමාව ' : 'cap ') + fmtMB(cap);
+        el.usageBar.style.width = pct.toFixed(1) + '%';
+        el.usageBar.className = pct >= 90 ? 'bad' : pct >= 70 ? 'warn' : '';
+      }
+      if (force || state.uptime % 2 === 0) drawGraph();
+    }
+
+    function drawGraph() {
+      const cv = el.graph;
+      if (!cv) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 320;
+      const h = 86;
+      if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
+        cv.width = Math.floor(w * dpr);
+        cv.height = Math.floor(h * dpr);
+      }
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const y = (h / 4) * i + 0.5;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const samples = state.samples;
+      const maxScale = Math.max(10, activeNode().max, ...samples.map((s) => s.d));
+      const px = (i) => (i / Math.max(1, samples.length - 1)) * (w - 2) + 1;
+      const py = (v) => h - 4 - (v / maxScale) * (h - 12);
+
+      function series(key, color, fillTop, fillBottom) {
+        if (samples.length < 2) return;
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, fillTop);
+        grad.addColorStop(1, fillBottom);
+        ctx.beginPath();
+        ctx.moveTo(px(0), py(samples[0][key]));
+        for (let i = 1; i < samples.length; i++) ctx.lineTo(px(i), py(samples[i][key]));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.lineTo(px(samples.length - 1), h);
+        ctx.lineTo(px(0), h);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      series('d', '#22d3ee', 'rgba(34,211,238,0.28)', 'rgba(34,211,238,0)');
+      series('u', 'rgba(167,139,250,0.85)', 'rgba(167,139,250,0.16)', 'rgba(167,139,250,0)');
+    }
+
+    /* ============================================================
+       7. PRIVACY SCORE + LEAK TEST
+       ============================================================ */
+    function privacyScore() {
+      let score = 0;
+      PRIVACY_TOGGLES.forEach((tg) => { if (state.settings[tg.key]) score += tg.value; });
+      const p = state.protocol;
+      score += p === 'wireguard' ? 16 : p === 'shadowsocks' ? 14 : p === 'openvpn-udp' ? 10 : p === 'openvpn-tcp' ? 8 : 6;
+      score += 6; // no-logs policy is always on
+      return clamp(Math.round(score), 0, 100);
+    }
+
+    function renderScore() {
+      const score = privacyScore();
+      const r = 33;
+      const c = 2 * Math.PI * r;
+      el.scoreRing.setAttribute('stroke-dasharray', ((score / 100) * c).toFixed(1) + ' ' + c.toFixed(1));
+      el.scoreVal.textContent = score;
+      const si = state.lang === 'si';
+      if (score >= 85) {
+        el.scoreTitle.textContent = si ? 'ශක්තිමත් ආරක්ෂාව' : 'Strong protection';
+        el.scoreCopy.textContent = si
+          ? 'කිල් ස්විච්, DNS ලීක් ආරක්ෂණය සහ IPv6 අවහිර කිරීම සක්‍රීයයි.'
+          : 'Kill switch, DNS leak protection and IPv6 blocking are all on.';
+      } else if (score >= 60) {
+        el.scoreTitle.textContent = si ? 'මධ්‍යම ආරක්ෂාව' : 'Moderate protection';
+        el.scoreCopy.textContent = si
+          ? 'තවත් සැකසුම් කිහිපයක් සක්‍රීය කළොත් ආරක්ෂාව වැඩි වේ.'
+          : 'Turn on the remaining protections to close the gaps.';
+      } else {
+        el.scoreTitle.textContent = si ? 'දුර්වල ආරක්ෂාව' : 'Weak protection';
+        el.scoreCopy.textContent = si
+          ? 'ලීක් අවදානම වැඩියි — කිල් ස්විච් සහ DNS ආරක්ෂණය සක්‍රීය කරන්න.'
+          : 'Leak risk is high — enable the kill switch and DNS protection.';
+      }
+    }
+
+    async function getPublicIp(force) {
+      if (!force && state.publicIp !== '—' && state.publicIp !== '…') return state.publicIp;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const res = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error('ip service ' + res.status);
+        const data = await res.json();
+        state.publicIp = data.ip;
+      } catch (e) {
+        state.publicIp = 'unavailable';
+      } finally {
+        clearTimeout(timer);
+      }
+      state.yourIp = state.publicIp;
+      el.yourIp.textContent = state.yourIp;
+      return state.publicIp;
+    }
+
+    async function runLeakTest() {
+      const si = state.lang === 'si';
+      el.leakBtn.disabled = true;
+      el.leakVerdict.textContent = si ? 'පරීක්ෂා කරමින්…' : 'Testing…';
+      el.leakVerdict.style.color = '#94a3b8';
+      const ip = await getPublicIp(true);
+      el.leakIp.textContent = ip === 'unavailable' ? (si ? 'ලබාගත නොහැක' : 'unavailable') : ip;
+
+      const expected = state.connected
+        ? (state.agent ? (state.exitIp && state.exitIp !== '—' ? state.exitIp : (state.agent.exitIp || activeNode().exitIp)) : activeNode().exitIp)
+        : null;
+      const dnsOk = state.connected && state.settings.dnsLeak;
+      el.leakDns.textContent = dnsOk ? (si ? 'ටනලය තුළ (ආරක්ෂිත)' : 'in-tunnel (protected)')
+                                     : (si ? 'ටනලයෙන් පිටත' : 'outside tunnel');
+
+      if (ip === 'unavailable') {
+        el.leakVerdict.textContent = si ? 'පරීක්ෂාව අසාර්ථකයි' : 'Test unavailable';
+        el.leakVerdict.style.color = '#fbbf24';
+        el.leakNote.textContent = si ? 'IP සේවාවට සම්බන්ධ විය නොහැක. අන්තර්ජාලය පරීක්ෂා කරන්න.' : 'Could not reach the IP service. Check your connection.';
+      } else if (!state.connected) {
+        el.leakVerdict.textContent = si ? 'ආරක්ෂාවක් නැත' : 'UNPROTECTED';
+        el.leakVerdict.style.color = '#fbbf24';
+        el.leakNote.textContent = si
+          ? 'ඔබේ සැබෑ IP ලිපිනය පෙනෙනවා. සම්බන්ධ වී නැවත පරීක්ෂා කරන්න.'
+          : 'Your real IP is visible. Connect to the VPN and test again.';
+      } else if (expected && ip === expected) {
+        el.leakVerdict.textContent = t('pass');
+        el.leakVerdict.style.color = '#34d399';
+        el.leakNote.textContent = si
+          ? 'පොදු IP = ටනලයේ පිටවන IP. ලීක් එකක් නැත.'
+          : 'Public IP matches the tunnel exit. No leak detected.';
+      } else if (state.agent) {
+        el.leakVerdict.textContent = t('fail');
+        el.leakVerdict.style.color = '#f87171';
+        el.leakNote.textContent = si
+          ? 'මේ browser එක තවම ටනලය ඇතුළේ නෑ. config එක WireGuard app එකට import කරලා මේ උපාංගය ටනලය හරහා යවන්න.'
+          : 'This browser is not inside the tunnel yet. Import the generated config into the WireGuard app to route this device through the node.';
+      } else {
+        el.leakVerdict.textContent = si ? 'ඩෙමෝ' : 'PREVIEW';
+        el.leakVerdict.style.color = '#fbbf24';
+        el.leakNote.textContent = si
+          ? 'ඩෙමෝ මාදිලියේ සැබෑ ටනලයක් නැත — ඔබේ සැබෑ IP පෙනෙනවා. agent ක්‍රියාත්මක කරන්න.'
+          : 'No real tunnel in preview mode — this is your real IP. Run the agent for true protection.';
+      }
+      el.leakBtn.disabled = false;
+    }
+
+    /* ============================================================
+       8. SETTINGS UI
+       ============================================================ */
+    function buildToggles() {
+      el.privacyToggles.innerHTML = '';
+      PRIVACY_TOGGLES.forEach((tg) => {
+        const row = document.createElement('div');
+        row.className = 'set-row';
+        row.innerHTML = '<div class="txt"><b></b><small></small></div>';
+        row.querySelector('b').textContent = t(tg.label);
+        row.querySelector('small').textContent = t(tg.sub);
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.className = 'switch';
+        input.checked = !!state.settings[tg.key];
+        input.setAttribute('aria-label', t(tg.label));
+        input.addEventListener('change', () => {
+          state.settings[tg.key] = input.checked;
+          persist(); renderScore(); render();
+        });
+        row.appendChild(input);
+        el.privacyToggles.appendChild(row);
+      });
+
+      el.dataToggles.innerHTML = '';
+      DATA_TOGGLES.forEach((tg) => {
+        const row = document.createElement('div');
+        row.className = 'set-row';
+        row.innerHTML = '<div class="txt"><b></b><small></small></div>';
+        row.querySelector('b').textContent = t(tg.label);
+        row.querySelector('small').textContent = t(tg.sub);
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.className = 'switch';
+        input.checked = !!state.settings[tg.key];
+        input.setAttribute('aria-label', t(tg.label));
+        input.addEventListener('change', () => {
+          state.settings[tg.key] = input.checked;
+          persist(); render();
+          if (tg.key === 'dataSaver') {
+            toast(input.checked
+              ? (state.lang === 'si' ? 'දත්ත ඉතිරි කිරීම සක්‍රීයයි' : 'Data Saver enabled')
+              : (state.lang === 'si' ? 'දත්ත ඉතිරි කිරීම අක්‍රීයයි' : 'Data Saver disabled'));
+          }
+        });
+        row.appendChild(input);
+        el.dataToggles.appendChild(row);
+      });
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === 'si' ? 'si' : 'en';
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach((node) => {
+        const key = node.dataset.i18n;
+        if (dict[key]) node.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach((node) => {
+        const key = node.dataset.i18nPh;
+        if (dict[key]) node.placeholder = dict[key];
+      });
+      el.langToggle.querySelectorAll('button').forEach((b) => {
+        b.classList.toggle('on', b.dataset.lang === state.lang);
+      });
+      el.capSel.options[0].textContent = dict.unlimited || 'Unlimited';
+      buildToggles();
+      render();
+      renderSelected();
+      renderScore();
+      renderStats(true);
+      if (state.lang === 'si') {
+        el.noteBody.innerHTML =
+          '<strong>ඩෙමෝ මාදිලිය.</strong> මෙය Lia VPN සේවාදායක අතුරුමුහුණතයි; ටනලය මෙහි අනුකරණය කෙරේ. ' +
+          'සැබෑ සංකේතිත ටනලයක් සඳහා <code>vpn/backend</code> agent සහ WireGuard node එකක් ක්‍රියාත්මක කරන්න. ' +
+          '<a href="./README.md">ස්ථාපන මාර්ගෝපදේශය →</a>';
+      } else if (noteEnHtml) {
+        el.noteBody.innerHTML = noteEnHtml;
+      }
+    }
+    let noteEnHtml = '';
+
+    /* ============================================================
+       9. AGENT (real WireGuard backend)
+       ============================================================ */
+    function apiBase() {
+      return localStorage.getItem(API_KEY) || 'http://127.0.0.1:8787';
+    }
+
+    function deviceId() {
+      let id = null;
+      try { id = localStorage.getItem('lia_vpn_device_v1'); } catch (e) { id = null; }
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'dev-' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+        try { localStorage.setItem('lia_vpn_device_v1', id); } catch (e) { /* ignore */ }
+      }
+      return id;
+    }
+
+    function agentHeaders(extra) {
+      const h = Object.assign({ 'x-device-id': deviceId() }, extra || {});
+      let token = '';
+      try { token = localStorage.getItem('lia_vpn_token') || ''; } catch (e) { token = ''; }
+      if (token) h.authorization = 'Bearer ' + token;
+      return h;
+    }
+
+    async function probeAgent() {
+      // A page served over HTTPS cannot call a plain-HTTP agent (mixed content).
+      if (window.location.protocol === 'https:' && apiBase().startsWith('http://')) return null;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1500);
+      try {
+        const res = await fetch(apiBase() + '/api/health', {
+          signal: ctrl.signal, cache: 'no-store', headers: agentHeaders()
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || !data.ok) return null;
+        state.agent = data;
+        el.modeBadge.classList.add('live');
+        el.modeText.textContent = 'Agent online';
+        render();
+        try {
+          const nodesRes = await fetch(apiBase() + '/api/nodes', { headers: agentHeaders(), cache: 'no-store' });
+          if (nodesRes.ok) {
+            const nodesData = await nodesRes.json();
+            mergeAgentNodes(nodesData.nodes);
+          }
+        } catch (e) { /* keep the built-in list */ }
+        toast('Lia VPN agent connected — real tunnel available', 'ok');
+        pollUsage();
+        return data;
+      } catch (e) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function connectAgent(node) {
+      try {
+        const res = await fetch(apiBase() + '/api/connect', {
+          method: 'POST',
+          headers: agentHeaders({ 'content-type': 'application/json' }),
+          body: JSON.stringify({
+            node: node.id,
+            protocol: state.protocol,
+            dataSaver: state.settings.dataSaver,
+            split: state.split
+          })
+        });
+        if (!res.ok) throw new Error('agent ' + res.status);
+        const data = await res.json();
+        state.exitIp = data.exitIp || node.exitIp;
+        if (data.config) sessionStorage.setItem('lia_vpn_conf', data.config);
+        toast('Tunnel up — ' + (data.endpoint || node.country), 'ok');
+        return true;
+      } catch (e) {
+        toast('Agent connect failed: ' + e.message, 'err');
+        return false;
+      }
+    }
+
+    async function disconnectAgent() {
+      if (!state.agent) return;
+      try {
+        await fetch(apiBase() + '/api/disconnect', { method: 'POST', headers: agentHeaders() });
+      } catch (e) { /* ignore */ }
+    }
+
+    async function pollUsage() {
+      if (!state.agent) return;
+      try {
+        const res = await fetch(apiBase() + '/api/usage', { cache: 'no-store', headers: agentHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.sessionMb === 'number') {
+          const delta = Math.max(0, data.sessionMb - state.sessionMB);
+          state.sessionMB = data.sessionMb;
+          if (data.active !== false) {
+            state.todayMB += delta;
+            if (state.settings.dataSaver) state.savedMB += delta * 0.06;
+          }
+          state.down = data.downMbps || 0;
+          state.up = data.upMbps || 0;
+          state.samples.push({ d: state.down, u: state.up });
+          if (state.samples.length > 64) state.samples.shift();
+          if (state.down > state.peak) state.peak = state.down;
+          renderStats();
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    /* ============================================================
+       10. EVENTS
+       ============================================================ */
+    el.connectBtn.addEventListener('click', () => {
+      if (state.connected || state.connecting) stopConnect();
+      else startConnect();
+    });
+
+    el.nodeSelect.addEventListener('click', () => {
+      el.serversCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.serverSearch.focus({ preventScroll: true });
+    });
+
+    el.srvList.addEventListener('click', (ev) => {
+      const star = ev.target.closest('[data-fav]');
+      if (star) {
+        ev.stopPropagation();
+        const id = star.dataset.fav;
+        const idx = state.favs.indexOf(id);
+        if (idx >= 0) state.favs.splice(idx, 1); else state.favs.push(id);
+        persist(); renderNodes(); renderSelected();
+        return;
+      }
+      const item = ev.target.closest('.srv');
+      if (!item) return;
+      state.nodeId = item.dataset.id;
+      persist(); renderNodes(); renderSelected();
+      if (state.connected) {
+        toast(state.lang === 'si' ? 'නව සර්වරය සඳහා නැවත සම්බන්ධ වෙමින්…' : 'Reconnecting to ' + activeNode().country + '…');
+        doReconnect();
+      } else {
+        toast(activeNode().flag + ' ' + activeNode().country + ' · ' + activeNode().city);
+      }
+    });
+
+    async function doReconnect() {
+      if (!state.connected) return;
+      const node = activeNode();
+      await disconnectAgent();
+      state.connected = false;
+      state.sessionMB = 0;
+      state.samples = [];
+      state.connecting = true;
+      render();
+
+      if (state.agent) {
+        const ok = await connectAgent(node);
+        if (!ok) { state.connecting = false; render(); toast('Reconnect failed', 'err'); return; }
+      } else {
+        await sleep(1000 + Math.random() * 700);
+        if (!state.connecting) { state.connecting = false; render(); return; }
+        state.exitIp = node.exitIp;
+        simReset();
+      }
+
+      state.connecting = false;
+      state.connected = true;
+      state.node = node;
+      state.uptime = 0;
+      state.peak = 0;
+      state.capWarned = false;
+      render();
+      renderSelected();
+      toast((state.lang === 'si' ? 'සම්බන්ධයි · ' : 'Connected · ') + node.country, 'ok');
+    }
+
+    el.filterRow.addEventListener('click', (ev) => {
+      const chip = ev.target.closest('.chip');
+      if (!chip) return;
+      state.filter = chip.dataset.filter;
+      el.filterRow.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === chip));
+      renderNodes();
+    });
+
+    el.srvList.addEventListener('keydown', (ev) => {
+      const star = ev.target.closest('[data-fav]');
+      if (!star) return;
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        star.click();
+      }
+    });
+
+    el.serverSearch.addEventListener('input', () => {
+      state.query = el.serverSearch.value;
+      renderNodes();
+    });
+
+    el.protocolSel.addEventListener('change', () => {
+      state.protocol = el.protocolSel.value;
+      persist(); render(); renderScore();
+      toast(PROTO[state.protocol].label + (state.lang === 'si' ? ' තෝරා ගන්නා ලදි' : ' selected'));
+    });
+
+    el.capSel.addEventListener('change', () => {
+      state.capMB = Number(el.capSel.value) || 0;
+      state.capWarned = false;
+      persist(); renderStats(true);
+      toast(state.capMB
+        ? (state.lang === 'si' ? 'දෛනික සීමාව ' : 'Daily cap set to ') + fmtMB(state.capMB)
+        : (state.lang === 'si' ? 'සීමාව ඉවත් කරන ලදි' : 'Daily cap removed'));
+    });
+
+    el.splitSel.addEventListener('change', () => {
+      state.split = el.splitSel.value;
+      persist();
+      toast(state.lang === 'si' ? 'ස්ප්ලිට් ටනලින් යාවත්කාලීන විය' : 'Split tunneling updated');
+    });
+
+    el.resetUsage.addEventListener('click', () => {
+      state.todayMB = 0; state.savedMB = 0; state.sessionMB = 0;
+      state.capWarned = false;
+      persistUsage(); renderStats(true);
+      toast(state.lang === 'si' ? 'දත්ත භාවිතය යළි සකසන ලදි' : 'Data usage reset');
+    });
+
+    el.leakBtn.addEventListener('click', runLeakTest);
+
+    el.copyConfBtn.addEventListener('click', async () => {
+      const conf = sessionStorage.getItem('lia_vpn_conf') ||
+        ('# Lia VPN · ' + activeNode().country + ' (' + activeNode().city + ')\n' +
+         '# PREVIEW config — run the backend agent for a real tunnel\n' +
+         '[Interface]\nPrivateKey = <generated-by-agent>\nAddress = 10.66.0.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = ' +
+         (state.settings.dataSaver ? '1280' : '1420') + '\n\n' +
+         '[Peer]\nPublicKey = <node-public-key>\nEndpoint = ' + activeNode().id + '.vpn.lia.app:51820\n' +
+         'AllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n');
+      try {
+        await navigator.clipboard.writeText(conf);
+        toast(state.lang === 'si' ? 'කොන්ෆිග් පිටපත් විය' : 'Config copied to clipboard', 'ok');
+      } catch (e) {
+        toast('Clipboard blocked by the browser', 'err');
+      }
+    });
+
+    el.modeBadge.style.cursor = 'pointer';
+    el.modeBadge.title = 'Configure agent URL';
+    el.modeBadge.addEventListener('click', async () => {
+      const current = apiBase();
+      const next = window.prompt('Lia VPN agent URL (blank = preview mode)', current);
+      if (next === null) return;
+      const clean = next.trim().replace(/\/+$/, '');
+      try {
+        if (clean) localStorage.setItem(API_KEY, clean); else localStorage.removeItem(API_KEY);
+      } catch (e) { /* ignore */ }
+      const tok = window.prompt('Agent token (leave blank if none)', (function () {
+        try { return localStorage.getItem('lia_vpn_token') || ''; } catch (e) { return ''; }
+      })());
+      if (tok !== null) {
+        try {
+          if (tok.trim()) localStorage.setItem('lia_vpn_token', tok.trim());
+          else localStorage.removeItem('lia_vpn_token');
+        } catch (e) { /* ignore */ }
+      }
+      state.agent = null;
+      el.modeBadge.classList.remove('live');
+      el.modeText.textContent = 'Preview mode';
+      render();
+      const found = await probeAgent();
+      if (!found) toast(state.lang === 'si' ? 'Agent හමු නොවිණි — ඩෙමෝ මාදිලිය' : 'Agent not reachable — staying in preview mode', 'warn');
+    });
+
+    el.langToggle.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-lang]');
+      if (!btn) return;
+      state.lang = btn.dataset.lang;
+      persist();
+      applyLanguage();
+    });
+
+    window.addEventListener('resize', () => drawGraph());
+
+    /* ============================================================
+       11. TIMERS
+       ============================================================ */
+    let tickCount = 0;
+    setInterval(() => {
+      if (state.connected) state.uptime++;
+      el.sessionTime.textContent = fmtClock(state.uptime);
+
+      if (state.agent) {
+        if (state.connected) pollUsage();
+      } else {
+        simStep();
+      }
+      renderStats();
+
+      tickCount++;
+      if (tickCount % 5 === 0) persistUsage();
+
+      if (state.connected && state.capMB > 0) {
+        const pct = state.todayMB / state.capMB;
+        if (pct >= 1) {
+          stopConnect();
+          toast(state.lang === 'si'
+            ? 'දෛනික දත්ත සීමාවට පැමිණියා — දත්ත ඉතිරි කිරීමට විසන්ධි කළා.'
+            : 'Daily data cap reached — disconnected to protect your data.', 'warn');
+        } else if (pct >= 0.9 && !state.capWarned) {
+          state.capWarned = true;
+          toast(state.lang === 'si'
+            ? 'දෛනික දත්තවලින් 90% ක් භාවිත කර ඇත.'
+            : '90% of your daily data cap is used.', 'warn');
+        }
+      }
+    }, 1000);
+
+    /* ============================================================
+       12. INIT
+       ============================================================ */
+    function init() {
+      noteEnHtml = el.noteBody.innerHTML;
+      el.protocolSel.value = state.protocol;
+      el.capSel.value = String(state.capMB);
+      el.splitSel.value = state.split;
+      applyLanguage();
+      renderNodes();
+      renderSelected();
+      render();
+      renderScore();
+      renderStats(true);
+      getPublicIp(false);
+      probeAgent();
+      drawGraph();
+
+      if (state.lang === 'en') {
+        setTimeout(() => {
+          toast('Tip: pick a country, set a data cap, then hit Connect.', 'ok');
+        }, 900);
+      }
+    }
+
+    window.addEventListener('pagehide', persistUsage);
+    window.addEventListener('beforeunload', persistUsage);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistUsage();
+    });
+
+    init();
+  })();
+  </script>
+</body>
+</html>
