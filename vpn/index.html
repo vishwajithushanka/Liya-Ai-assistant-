@@ -678,6 +678,7 @@
           <div class="privacy-actions">
             <button type="button" class="btn btn-sm" id="leakBtn" data-i18n="runLeakTest">🔍 Run leak test</button>
             <button type="button" class="btn btn-sm ghost" id="copyConfBtn" data-i18n="copyConfig">⧉ Copy config</button>
+            <button type="button" class="btn btn-sm" id="saveConfBtn" data-i18n="saveConfig">⤓ Save .conf</button>
           </div>
         </div>
       </section>
@@ -761,6 +762,7 @@
         splitTunnel: 'Split tunneling', splitSub: 'Keep big downloads outside the tunnel to save data & speed.',
         privacy: 'Privacy', noLogs: 'No-logs', publicIp: 'Public IP', dnsStatus: 'DNS',
         verdict: 'Verdict', runLeakTest: '🔍 Run leak test', copyConfig: '⧉ Copy config',
+        saveConfig: '⤓ Save .conf',
         notTested: 'Not tested', pass: 'PASS', fail: 'EXPOSED',
         killSwitch: 'Kill switch', killSwitchSub: 'Blocks all traffic if the tunnel drops.',
         dnsLeak: 'DNS leak protection', dnsLeakSub: 'Resolve DNS inside the tunnel only.',
@@ -789,6 +791,7 @@
         splitTunnel: 'ස්ප්ලිට් ටනලින්', splitSub: 'විශාල බාගැනීම් ටනලයෙන් පිටත තබා දත්ත ඉතිරි කරන්න.',
         privacy: 'පෞද්ගලිකත්වය', noLogs: 'ලොග් නැත', publicIp: 'පොදු IP', dnsStatus: 'DNS',
         verdict: 'ප්‍රතිඵලය', runLeakTest: '🔍 ලීක් පරීක්ෂාව', copyConfig: '⧉ කොන්ෆිග් පිටපත්',
+        saveConfig: '⤓ .conf බාගන්න',
         notTested: 'පරීක්ෂා කර නැත', pass: 'සමත්', fail: 'නිරාවරණය',
         killSwitch: 'කිල් ස්විච්', killSwitchSub: 'ටනලය බිඳුණොත් සියලු ට්‍රැෆික් නවතී.',
         dnsLeak: 'DNS ලීක් ආරක්ෂණය', dnsLeakSub: 'DNS ටනලය තුළම විසඳයි.',
@@ -879,7 +882,7 @@
       splitPill: $('splitPill'), scoreRing: $('scoreRing'), scoreVal: $('scoreVal'),
       scoreTitle: $('scoreTitle'), scoreCopy: $('scoreCopy'),
       leakIp: $('leakIp'), leakDns: $('leakDns'), leakVerdict: $('leakVerdict'), leakNote: $('leakNote'),
-      leakBtn: $('leakBtn'), copyConfBtn: $('copyConfBtn'),
+      leakBtn: $('leakBtn'), copyConfBtn: $('copyConfBtn'), saveConfBtn: $('saveConfBtn'),
       modeBadge: $('modeBadge'), modeText: $('modeText'), previewTag: $('previewTag'),
       langToggle: $('langToggle'), toasts: $('toasts'), noteBody: $('noteBody'),
       serversCard: $('serversCard')
@@ -1657,19 +1660,57 @@
 
     el.leakBtn.addEventListener('click', runLeakTest);
 
+    function buildWireguardConfig() {
+      const cached = (function () {
+        try { return sessionStorage.getItem('lia_vpn_conf'); } catch (e) { return null; }
+      })();
+      if (cached) return cached;
+      const node = activeNode();
+      return '# Lia VPN · ' + node.country + ' (' + node.city + ')\n' +
+        '# PREVIEW config — run the backend agent for a real tunnel\n' +
+        '[Interface]\nPrivateKey = <generated-by-agent>\nAddress = 10.66.0.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = ' +
+        (state.settings.dataSaver ? '1280' : '1420') + '\n\n' +
+        '[Peer]\nPublicKey = <node-public-key>\nEndpoint = ' + node.id + '.vpn.lia.app:51820\n' +
+        'AllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n';
+    }
+
     el.copyConfBtn.addEventListener('click', async () => {
-      const conf = sessionStorage.getItem('lia_vpn_conf') ||
-        ('# Lia VPN · ' + activeNode().country + ' (' + activeNode().city + ')\n' +
-         '# PREVIEW config — run the backend agent for a real tunnel\n' +
-         '[Interface]\nPrivateKey = <generated-by-agent>\nAddress = 10.66.0.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = ' +
-         (state.settings.dataSaver ? '1280' : '1420') + '\n\n' +
-         '[Peer]\nPublicKey = <node-public-key>\nEndpoint = ' + activeNode().id + '.vpn.lia.app:51820\n' +
-         'AllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n');
       try {
-        await navigator.clipboard.writeText(conf);
+        await navigator.clipboard.writeText(buildWireguardConfig());
         toast(state.lang === 'si' ? 'කොන්ෆිග් පිටපත් විය' : 'Config copied to clipboard', 'ok');
       } catch (e) {
         toast('Clipboard blocked by the browser', 'err');
+      }
+    });
+
+    // iPhone / iPad: share the .conf straight into the official WireGuard app,
+    // Android: the same sheet offers "Save to Files" / WireGuard.
+    el.saveConfBtn.addEventListener('click', async () => {
+      const text = buildWireguardConfig();
+      const fileName = 'lia-' + activeNode().id + '.conf';
+      try {
+        const file = new File([text], fileName, { type: 'application/octet-stream' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Lia VPN config' });
+          return;
+        }
+      } catch (e) {
+        // user cancelled or sharing unsupported — fall through to a download
+      }
+      try {
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast(state.lang === 'si'
+          ? 'ෆයිල් එක බාගන්නා ලදි — WireGuard app එකෙන් open කරන්න'
+          : 'Saved — open the file with the WireGuard app', 'ok');
+      } catch (e) {
+        toast('Download blocked by the browser', 'err');
       }
     });
 
