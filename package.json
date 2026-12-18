@@ -1,0 +1,8 @@
+{
+  "name": "globecast-cricket",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GlobeCast browser-based cricket match center",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
